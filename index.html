@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<script>try{if(localStorage.getItem("b2c_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <title>B2C Project Flow Rework</title>
 <script>
 window.msalReady=new Promise(function(res){
@@ -505,6 +506,8 @@ textarea.fld.title{font-size:15.5px;font-weight:600;min-height:56px}
 .topnav.c5 .tab .tl{display:none}.topnav.c5 .tab{padding:9px 12px}
 .topnav.c6 .gbtn.prim .tl{display:none}.topnav.c6 .gbtn.prim{width:40px;padding:0;justify-content:center}
 .topnav.c7 #pplBtn,.topnav.c7 #fltBtn{padding:0 11px}
+.topnav.c8 #thmBtn{display:none}
+.topnav.c9 #syncBtn{display:none}.topnav.c9 .search{flex-basis:130px}
 @media(max-width:1100px){.ov2{grid-template-columns:minmax(0,1fr)!important}.secbars{grid-template-columns:minmax(0,1fr)}}
 .ov2 svg{max-height:420px}
 @media(max-width:780px){.topnav{flex-wrap:wrap}.tabs{order:9;flex:1 1 100%}.topnav>.sp{display:none}.search{flex:1 1 120px}}
@@ -590,6 +593,85 @@ html{overflow-x:clip}.drawer:not(.on){visibility:hidden;transition:transform .32
 .addp{display:grid;grid-template-columns:auto 90px minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px dashed rgba(245,196,0,.45);border-radius:14px;background:rgba(245,196,0,.05)}
 .addp b{font-size:12.5px}.addp .fld{padding:8px 10px;font-size:12.5px}
 @media(max-width:700px){.addp{grid-template-columns:1fr 1fr}.addp b{grid-column:1/-1}.mecard{flex-wrap:wrap}.modal .mb{padding:20px 18px}}
+.vistog{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);cursor:pointer;margin:0}
+.vistog input{display:none}.vistog i{width:36px;height:20px;border-radius:20px;background:rgba(255,255,255,.14);position:relative;flex:none;transition:.15s}
+.vistog i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.vistog input:checked+i{background:var(--green)}.vistog input:checked+i::after{left:18px}
+.vistog b{display:block;font-size:13.5px}.vistog small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+.pvbadge{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:6px;background:rgba(167,139,250,.18);color:#C4B5FD;margin-right:6px;vertical-align:-3px}.pvbadge svg{width:11px;height:11px}
+#bellBtn{position:relative}#bellBtn.act{border-color:rgba(245,196,0,.55)}
+.bdot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;border:2px solid #15161A}
+.nitem{align-items:flex-start}.nitem .dot{margin-top:6px}.nitem.unread{background:rgba(245,196,0,.06)}
+/* ================= LIGHT THEME ================= */
+html.light{color-scheme:light;--ink:#141821;--ink2:#3A4354;--muted:#687183;--line:rgba(16,24,40,.12);--line2:rgba(16,24,40,.07);
+ --gold:#E3B500;--gold2:#A07D00;--blue:#2F64D8;--bluebg:rgba(47,100,216,.11);--green:#14915E;--greenbg:rgba(20,145,94,.11);--amber:#B97700;--amberbg:rgba(185,119,0,.12);--red:#D53A3A;--redbg:rgba(213,58,58,.1);--grey:#6B7487;--greybg:rgba(16,24,40,.06);
+ --glass:linear-gradient(145deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.72) 50%,rgba(255,255,255,.82) 100%);--glassB:1px solid rgba(255,255,255,.95);
+ --glassSh:inset 0 1px 0 #fff,0 1px 2px rgba(16,24,40,.05),0 10px 30px rgba(16,24,40,.08)}
+html.light body{background:linear-gradient(180deg,#EDF0F6 0%,#F5F6F9 45%,#EEF1F6 100%) fixed;color:var(--ink)}
+html.light body::before{background:radial-gradient(900px 420px at 10% -10%,rgba(47,100,216,.10),transparent 60%),radial-gradient(800px 380px at 95% -5%,rgba(227,181,0,.14),transparent 60%)}
+html.light .glass::before,html.light .card::before{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 40%)}
+html.light ::-webkit-scrollbar-thumb{background:rgba(16,24,40,.18);background-clip:content-box}
+html.light select option{background:#fff;color:#141821}
+html.light .tabs,html.light .seg,html.light .subtabs{background:rgba(16,24,40,.05);box-shadow:inset 0 1px 2px rgba(16,24,40,.06);border-color:rgba(16,24,40,.06)}
+html.light .tab,html.light .seg button,html.light .subtabs button{color:#566074}
+html.light .tab:hover,html.light .seg button:hover,html.light .subtabs button:hover{color:var(--ink);background:rgba(16,24,40,.05)}
+html.light .tab.on,html.light .seg button.on,html.light .subtabs button.on{color:var(--ink);background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.12),0 3px 10px rgba(16,24,40,.06)}
+html.light .tab .ct,html.light .subtabs em{background:rgba(16,24,40,.07);color:var(--ink2)}
+html.light .gin,html.light .sel,html.light .fld,html.light .chipin{background:#fff;border-color:rgba(16,24,40,.14);box-shadow:none;color:var(--ink)}
+html.light .gin::placeholder{color:#8A93A3}
+html.light .gbtn,html.light .btn,html.light .sync,html.light .ddb,html.light .secstrip button,html.light .x{background:rgba(255,255,255,.9);border-color:rgba(16,24,40,.12);box-shadow:0 1px 2px rgba(16,24,40,.06);color:var(--ink)}
+html.light .gbtn:hover,html.light .btn:hover,html.light .ddb:hover,html.light .secstrip button:hover{background:#fff;border-color:rgba(16,24,40,.22)}
+html.light .gbtn.prim,html.light .btn.gold{background:#F5C400;color:#15161A;border-color:#F5C400}
+html.light .btn.green{color:#06281A}
+html.light .pop,html.light .drawer,html.light .modal,html.light .bulk{background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(248,249,252,.98));border-color:rgba(16,24,40,.1);box-shadow:0 24px 60px rgba(16,24,40,.18)}
+html.light .mfoot{background:linear-gradient(180deg,rgba(250,251,253,0),rgba(250,251,253,.97) 30%)}
+html.light .toast,html.light .tipbox{background:rgba(20,24,33,.94);color:#fff}
+html.light .pi:hover,html.light .ddi:hover,html.light .mrow:hover,html.light .tr:hover,html.light .actrow:hover,html.light .antab .anr:hover,html.light .antab .anr.on,html.light .prrow:hover,html.light .dl div:hover,html.light .sbr:hover{background:rgba(16,24,40,.045)}
+html.light .pchip,html.light .schip,html.light .sc,html.light .quick button,html.light .stseg button,html.light .rcchips button,html.light .dmq button,html.light .vistog,html.light .rctog,html.light .bigdone{background:#fff;border-color:rgba(16,24,40,.12)}
+html.light .pchip.on,html.light .schip.on,html.light .rcchips button.on{background:var(--gold);color:#15161A;border-color:var(--gold)}
+html.light .sc:hover{background:#fff;box-shadow:0 6px 18px rgba(16,24,40,.08)}
+html.light .done-btn{border-color:rgba(16,24,40,.28);background:#fff}
+html.light .done-btn.on{background:var(--green);border-color:var(--green)}
+html.light .done-btn.on svg{color:#fff}
+html.light .pick{border-color:rgba(16,24,40,.3)}
+html.light .ddi .cb{border-color:rgba(16,24,40,.3)}
+html.light .tgl i,html.light .rctog i,html.light .vistog i{background:rgba(16,24,40,.18)}
+html.light .tgl input:checked+i,html.light .vistog input:checked+i{background:var(--green)}html.light .rctog input:checked+i{background:var(--gold)}
+html.light .hero::before{background:none}
+html.light .track{background:rgba(16,24,40,.07)}
+html.light input[type=range]{background:linear-gradient(to right,var(--c,var(--blue)) var(--p,0%),rgba(16,24,40,.12) var(--p,0%))}
+html.light input[type=range]::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(16,24,40,.3)}
+html.light .hero{background:linear-gradient(120deg,#16294D,#24427A 60%,#2B5296);border-color:transparent;color:#fff}
+html.light .hero p{color:#C9D4E8}html.light .hero p b{color:#fff}html.light .hero p b.r{color:#FF9C9C}html.light .hero p b.y{color:#FFD84D}
+html.light .shead h2,html.light .sstats b{color:var(--ink)}html.light .sstats div{color:var(--ink2)}
+html.light .secstrip button.on{background:#16294D;color:#fff;border-color:#16294D}
+html.light .fchip{background:rgba(227,181,0,.16);border-color:rgba(160,125,0,.4);color:#7A5F00}
+html.light .fchip button{background:rgba(16,24,40,.12);color:var(--ink)}
+html.light .gh,html.light .gh .corner{background:rgba(255,255,255,.98)}
+html.light .ggrp .nm{background:#F2F4F8}html.light .ggrp .garea{background:rgba(16,24,40,.025)}
+html.light .grow2 .nm{background:#fff}html.light .grow2:hover .nm{background:#F7F8FB}
+html.light .gwe{background:rgba(16,24,40,.03)}
+html.light .gbar .lb{color:#fff}
+html.light .gset{border-color:rgba(16,24,40,.25)}
+html.light .ptab .ph{background:#F4F6F9}
+html.light .anwk,html.light .anhow{background:rgba(16,24,40,.03)}
+html.light .tr.done .tt{color:#8A93A3}
+html.light .av span{border-color:#fff}
+html.light .gbtn .pc span{border-color:#fff}
+html.light .bdot{border-color:#fff}
+html.light .setcard h3 .ic{background:rgba(227,181,0,.16);color:#8A6B00}
+html.light .pvbadge{background:rgba(124,92,240,.12);color:#6D4ED8}
+html.light .rcbadge{background:rgba(227,181,0,.18);color:#8A6B00}
+html.light .ssel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23566074' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+html.light .auditbar{background:rgba(255,240,210,.95)}
+/* charts: SVG text/lines drawn with dark-theme colours */
+html.light svg text[fill="#E6E9EF"],html.light svg text[fill="#F2F4F8"]{fill:#2A3140}
+html.light svg line[stroke^="rgba(255,255,255"],html.light svg rect[stroke^="rgba(255,255,255"]{stroke:rgba(16,24,40,.12)}
+html.light svg circle[stroke^="rgba(255,255,255"]{stroke:rgba(16,24,40,.08)}
+html.light svg circle[fill="#16171C"]{fill:#fff}
+html.light .qdot{stroke:#fff}
+html.light .ring text{fill:var(--ink)}
+html.light .gtoday b{color:#fff}
 </style>
 </head>
 <body>
@@ -608,6 +690,8 @@ html{overflow-x:clip}.drawer:not(.on){visibility:hidden;transition:transform .32
   <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="gin" id="q" placeholder="Search tasks…"></div>
   <span style="position:relative"><button class="gbtn" id="fltBtn"></button><div class="pop r" id="fltPop" style="width:480px;max-width:calc(100vw - 40px);max-height:calc(100vh - 110px);overflow:auto"></div></span>
   <span style="position:relative"><button class="gbtn" id="pplBtn"></button><div class="pop r" id="pplPop" style="width:410px"></div></span>
+  <span style="position:relative"><button id="bellBtn" title="Notifications" class="gbtn icon"></button><div class="pop r" id="bellPop" style="width:380px;max-width:calc(100vw - 40px)"></div></span>
+  <button id="thmBtn" title="Switch light / dark" class="gbtn icon"></button>
   <button id="setBtn" title="Settings" class="gbtn icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
   <span style="position:relative"><button class="sync off" id="syncBtn" title="Connection status – click for settings"><i></i><span id="syncTxt">Connecting…</span></button><div class="pop r" id="syncPop" style="display:none"></div></span>
   <button class="gbtn prim" id="newTask"><b>+</b><span class="tl">New task</span></button>
@@ -673,6 +757,10 @@ const ico={
  ul:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>',
  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg>',
  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg>',
+ sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>',
  bin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
  hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 103-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>',
@@ -692,7 +780,7 @@ const avatars=(t,max=4)=>{const pmset=new Set(t.pm),ps=people(t);return'<span cl
 
 /* ---------- State ---------- */
 let DB,UI={view:"overview",section:null,filters:new Set(["open"]),statuses:new Set(),sections:new Set(),pris:new Set(),tls:new Set(),quad:null,showDone:false,openDD:null,mineTab:"overview",q:"",people:[],pmode:"any",limit:80,sort:"end",tlHold:false,selMode:false,sel:new Set()};
-function norm(t){t.pm=uniq(splitPeople(t.pm));t.an=uniq(splitPeople(t.an));t.prog=Math.max(0,Math.min(1,+t.prog||0));if(!STATUSES.includes(t.status))t.status=t.prog>=1?"Complete":t.prog>0?"In progress":"Not started";t.notes=t.notes||"";t.desc=t.desc||"";t.done=t.done||null;t.doneBy=t.doneBy||"";t.holdDays=Math.max(0,+t.holdDays||0);t.holdSince=t.holdSince||null;{const p=String(t.pri||"").trim().toLowerCase();t.pri=PRIS.find(x=>x.toLowerCase()===p)||(p==="med"?"Medium":"Medium")}return t}
+function norm(t){t.pm=uniq(splitPeople(t.pm));t.an=uniq(splitPeople(t.an));t.prog=Math.max(0,Math.min(1,+t.prog||0));if(!STATUSES.includes(t.status))t.status=t.prog>=1?"Complete":t.prog>0?"In progress":"Not started";t.notes=t.notes||"";t.desc=t.desc||"";t.done=t.done||null;t.doneBy=t.doneBy||"";t.holdDays=Math.max(0,+t.holdDays||0);t.holdSince=t.holdSince||null;t.vis=t.vis==="Personal"?"Personal":"Team";t.owner=t.owner||"";{const p=String(t.pri||"").trim().toLowerCase();t.pri=PRIS.find(x=>x.toLowerCase()===p)||(p==="med"?"Medium":"Medium")}return t}
 const blank=()=>({tasks:[],sections:[],people:[],nextId:1});
 function recolor(d){const old=["#C9A227","#3567E0","#18976A","#E0685B","#7C5CF0","#0EA5B7","#E08A0B","#D9468F","#5B6B85","#2F9E44","#B4552D","#4C6EF5"];d.sections.forEach(s=>{const i=old.indexOf((s.color||"").toUpperCase());if(i>=0)s.color=PALETTE[i]})}
 const touch=t=>t.updated=new Date().toISOString();
@@ -720,7 +808,12 @@ const pillCls=s=>"p-"+s.split(" ")[0];
 function matchPeople(t){if(!UI.people.length)return true;const ps=people(t).map(x=>x.toLowerCase()),sel=UI.people.map(x=>x.toLowerCase());return UI.pmode==="all"?sel.every(p=>ps.includes(p)):sel.some(p=>ps.includes(p))}
 const TLS=[["over","Overdue",isOver],["soon","Due in next 14 days",isSoon],["later","Due later",t=>isOpen(t)&&t.status!=="On hold"&&t.end&&daysLeft(t)>14],["nodate","No end date",t=>!t.end],["donem","Completed this month",t=>t.status==="Complete"&&t.end&&D(t.end).getMonth()===T.getMonth()&&D(t.end).getFullYear()===T.getFullYear()]];
 const TLF=Object.fromEntries(TLS.map(x=>[x[0],x[2]]));const TLN=Object.fromEntries(TLS.map(x=>[x[0],x[1]]));
-function matches(t,ex){const q=UI.q.toLowerCase();return(!q||(t.task+" "+(t.desc||"")+" "+t.pm.join(" ")+" "+t.an.join(" ")+" "+t.ws+" "+String(t.notes||"").replace(/\s*\[\[rec:[\s\S]*\]\]\s*$/,"")).toLowerCase().includes(q))&&matchPeople(t)&&(ex==="st"||!UI.statuses.size||UI.statuses.has(t.status))&&(ex==="sec"||!UI.sections.size||UI.sections.has(t.ws))&&(ex==="pri"||!UI.pris.size||UI.pris.has(t.pri))&&(ex==="tl"||!UI.tls.size||[...UI.tls].some(k=>TLF[k](t)))}
+// personal tasks: only the owner and people named on them can see them, and only in My tasks
+const isPersonal=t=>t.vis==="Personal";
+function involvesMe(t){const e=(Live.email||"").toLowerCase();if(e&&String(t.owner||"").toLowerCase()===e)return true;const m=myIni();return!!(m&&isMine(t,m,"any"))}
+const canSee=t=>!isPersonal(t)||(UI.view==="mine"&&involvesMe(t));
+const teamTasks=()=>DB.tasks.filter(t=>!isPersonal(t));
+function matches(t,ex){if(!canSee(t))return false;const q=UI.q.toLowerCase();return(!q||(t.task+" "+(t.desc||"")+" "+t.pm.join(" ")+" "+t.an.join(" ")+" "+t.ws+" "+String(t.notes||"").replace(/\s*\[\[rec:[\s\S]*\]\]\s*$/,"")).toLowerCase().includes(q))&&matchPeople(t)&&(ex==="st"||!UI.statuses.size||UI.statuses.has(t.status))&&(ex==="sec"||!UI.sections.size||UI.sections.has(t.ws))&&(ex==="pri"||!UI.pris.size||UI.pris.has(t.pri))&&(ex==="tl"||!UI.tls.size||[...UI.tls].some(k=>TLF[k](t)))}
 const setOne=k=>{UI.filters=new Set([k]);UI.statuses.clear();UI.tls.clear();UI.quad=null;UI.showDone=false;
  if(k==="all")UI.showDone=true;
  else if(STATUSES.includes(k)){UI.statuses.add(k);if(k==="Complete")UI.showDone=true}
@@ -820,19 +913,21 @@ function renderBulk(){
 
 /* ---------- Top nav ---------- */
 function closePops(){document.querySelectorAll(".pop.on").forEach(p=>p.classList.remove("on"));document.querySelectorAll(".ddb.open").forEach(b=>b.classList.remove("open"));UI.openDD=null}
-function togglePop(id){const p=$(id);const on=!p.classList.contains("on");closePops();if(on){p.classList.add("on");({secPop:renderSecPop,pplPop:renderPplPop,syncPop:renderSyncPop,fltPop:renderFltPop})[id]()}}
-document.addEventListener("click",e=>{if(!e.target.closest(".pop")&&!e.target.closest("#secBtn,#pplBtn,#syncBtn,#fltBtn"))closePops()});
-["secPop","pplPop","syncPop","fltPop"].forEach(id=>$(id).addEventListener("click",e=>e.stopPropagation()));
+function togglePop(id){const p=$(id);const on=!p.classList.contains("on");closePops();if(on){p.classList.add("on");({secPop:renderSecPop,pplPop:renderPplPop,syncPop:renderSyncPop,fltPop:renderFltPop,bellPop:renderBellPop})[id]()}}
+document.addEventListener("click",e=>{if(!e.target.closest(".pop")&&!e.target.closest("#secBtn,#pplBtn,#syncBtn,#fltBtn,#bellBtn"))closePops()});
+["secPop","pplPop","syncPop","fltPop","bellPop"].forEach(id=>$(id).addEventListener("click",e=>e.stopPropagation()));
 $("secBtn").onclick=e=>{e.stopPropagation();togglePop("secPop")};
 $("pplBtn").onclick=e=>{e.stopPropagation();togglePop("pplPop")};
 $("fltBtn").onclick=e=>{e.stopPropagation();togglePop("fltPop")};
+$("bellBtn").onclick=e=>{e.stopPropagation();togglePop("bellPop")};
+$("thmBtn").onclick=()=>{setTheme(isLight()?"dark":"light")};
 $("syncBtn").onclick=e=>{e.stopPropagation();go("settings")};
 document.querySelectorAll(".tab[data-v]:not(#secBtn)").forEach(n=>n.onclick=()=>{if(n.dataset.v==="mine")UI.mineTab="overview";go(n.dataset.v)});
-function renderNav(){setTimeout(fitNav,0);
+function renderNav(){setTimeout(fitNav,0);paintBell();$("thmBtn").innerHTML=isLight()?ico.moon:ico.sun;
  document.querySelectorAll(".tab[data-v]").forEach(n=>n.classList.toggle("on",n.dataset.v===UI.view));$("setBtn").classList.toggle("on",UI.view==="settings"||UI.view==="activity");
  $("secLbl").textContent=UI.view==="section"?short(UI.section):"Sections";
- $("allct").textContent=DB.tasks.filter(isOpen).length;
- {const m=myIni();$("minect").textContent=m?DB.tasks.filter(t=>isOpen(t)&&isMine(t,m,"any")).length:"";$("minect").style.display=m?"":"none"}
+ $("allct").textContent=teamTasks().filter(isOpen).length;
+ {const m=myIni();$("minect").textContent=m?DB.tasks.filter(t=>isOpen(t)&&(isMine(t,m,"any")||isPersonal(t)&&involvesMe(t))).length:"";$("minect").style.display=m?"":"none"}
  const nf=UI.statuses.size+UI.sections.size+UI.pris.size+UI.tls.size;$("fltBtn").innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filters${nf?`<span class="nb">${nf}</span>`:""}`;$("fltBtn").classList.toggle("act",!!nf);
  const sel=UI.people;
  $("pplBtn").innerHTML=sel.length?`<span class="pc">${sel.slice(0,3).map(p=>`<span style="background:${pColor(p)}">${H(p.slice(0,3))}</span>`).join("")}</span>${sel.length>3?"+"+(sel.length-3):""} <span style="color:var(--muted);font-weight:500">${sel.length>1?(UI.pmode==="all"?"all of":"any of"):""}</span>`:`${ico.users}Everyone`;
@@ -999,7 +1094,7 @@ function vMine(){
   $("claimGo").onclick=()=>{const v=$("claimIn").value.trim();if(v)claimInitials(v)};
   return}
  const savePpl=UI.people;UI.people=[];
- const scope=t=>isMine(t,me,"any");
+ const scope=t=>isMine(t,me,"any")||(isPersonal(t)&&involvesMe(t));
  const mineAll=DB.tasks.filter(t=>scope(t)&&matches(t));
  const open=mineAll.filter(isOpen),ip=open.filter(t=>t.status==="In progress"),over=mineAll.filter(isOver),soon=mineAll.filter(isSoon),hi=open.filter(t=>t.pri==="High");
  const doneM=mineAll.filter(TLF.donem).length;
@@ -1048,7 +1143,7 @@ function backdateCandidates(from){return DB.tasks.filter(t=>t.status==="Complete
 function vSettings(){
  const mine=myIni(),st=Live.state,ok=st==="ready";
  const row=(title,sub,btn)=>`<div class="setrow"><div class="b"><b>${title}</b>${sub?`<small>${sub}</small>`:""}</div>${btn||""}</div>`;
- const setup=[["Priority column",Live.hasPri],["Description column",Live.hasDesc],["Completion date columns",Live.hasDone],["On-hold tracking columns",Live.hasHold],["Team & initials list",Live.hasPeople],["Recent changes log",Live.hasAct]];
+ const setup=[["Priority column",Live.hasPri],["Description column",Live.hasDesc],["Completion date columns",Live.hasDone],["On-hold tracking columns",Live.hasHold],["Personal tasks & notification columns",Live.hasVis&&Live.hasNotify],["Team & initials list",Live.hasPeople],["Recent changes log",Live.hasAct]];
  $("view").innerHTML=pageHead("Settings","Account, shared data, team, exports and change history")+`<div class="setgrid fade">
  <div class="card pad setcard"><div class="ch"><h3><span class="ic">${ico.users}</span>Account</h3></div>
   ${row(H(Live.me||"Not signed in"),H(Live.email||""),Live.account?`<button class="btn sm danger" id="sOut">Sign out</button>`:"")}
@@ -1067,6 +1162,7 @@ function vSettings(){
   ${row("Change history","Every task added, edited, completed, re-dated or removed – and who did it",`<button class="btn gold sm" id="sAct">View recent changes</button>`)}
  </div>
  <div class="card pad setcard"><div class="ch"><h3><span class="ic" style="font-weight:800;font-size:15px">Aa</span>Display</h3></div>
+  <div class="setrow" style="flex-wrap:wrap"><div class="b" style="flex-basis:100%"><b>Theme</b><small>Dark or light. Saved for you on this browser.</small></div><div class="seg" id="sTh"><button data-th="dark" class="${isLight()?"":"on"}">${ico.moon.replace('<svg','<svg width="14" height="14" style="vertical-align:-2px;margin-right:6px"')}Dark</button><button data-th="light" class="${isLight()?"on":""}">${ico.sun.replace('<svg','<svg width="14" height="14" style="vertical-align:-2px;margin-right:6px"')}Light</button></div></div>
   <div class="setrow" style="flex-wrap:wrap"><div class="b" style="flex-basis:100%"><b>Text size</b><small>Scales text, spacing and layout together across every page. Saved for you on this browser.</small></div>
    <div class="seg" id="sFs">${FSIZES.map(([v,l])=>`<button data-fs="${v}" class="${ZF()===v?"on":""}" style="font-size:${Math.round(12.5*v*10)/10}px">${l}</button>`).join("")}</div></div>
  </div>
@@ -1088,6 +1184,7 @@ function vSettings(){
  on("sAct",()=>{UI.act=null;go("activity")});
  on("sXlsx",()=>{dl(`B2C_Project_Flow_Backup_${iso(T)}.xlsx`,XL.build(DB));toast("Backup downloaded")});
  on("sCsv",exportCsv);on("sImp",()=>$("file").click());
+ $("view").querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
  $("view").querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{const v=+b.dataset.fs;v===1?localStorage.removeItem(FSKEY):localStorage.setItem(FSKEY,v);applyTextSize();render();toast("Text size: "+FSIZES.find(f=>f[0]===v)[1])});
  const au=$("sAud");if(au)au.onchange=()=>{au.checked?localStorage.setItem(AUDITKEY,"1"):localStorage.removeItem(AUDITKEY);renderAuditBar();render()};
  const ff=$("sFixFrom");if(ff)ff.onchange=()=>{$("sFixN").textContent=backdateCandidates(ff.value).length};
@@ -1097,7 +1194,7 @@ function vSettings(){
   c.forEach(t=>{t.done=D(t.end).toISOString();t.doneBy=(t.doneBy||"")+" · audit";touch(t)});
   save(`Backdated ${c.length} completion${c.length===1?"":"s"}`,()=>{baks.forEach(([t,b])=>Object.assign(t,b));save("Undone");render()});render()});
  on("sFix",async()=>{const b=$("sFix");b.disabled=true;b.textContent="Setting up…";const errs=[];
-  if(!Live.hasPri||!Live.hasDesc||!Live.hasDone||!Live.hasHold){try{await Live.addPriColumn()}catch(e){errs.push("columns: "+e.message)}}
+  if(!Live.hasPri||!Live.hasDesc||!Live.hasDone||!Live.hasHold||!Live.hasVis||!Live.hasNotify){try{await Live.addPriColumn()}catch(e){errs.push("columns: "+e.message)}}
   if(!Live.hasPeople){try{await Live.createPeopleList()}catch(e){errs.push("team list: "+e.message)}}
   if(!Live.hasAct){try{await Live.createActivityList()}catch(e){errs.push("change log: "+e.message)}}
   toast(errs.length?"Some items couldn't be created ("+errs.join("; ")+")":"All set up");render()});
@@ -1138,6 +1235,42 @@ function vActivity(){
  const m=$("aMore");if(m)m.onclick=()=>{A.limit+=150;render()};
  $("view").querySelectorAll("[data-open]").forEach(a=>a.onclick=()=>{const t=DB.tasks.find(x=>String(x.sp||x.id)===a.dataset.open);if(t)openTask(t.id)});
 }
+
+/* ---------- Notifications (in-dashboard) ----------
+   Spots tasks you've newly been put on by someone else, by comparing against the tasks you'd
+   already seen on this browser. Stored per person in this browser only. */
+const NKEY=()=>"b2c_notif_"+(Live.email||"anon").toLowerCase();
+function nState(){try{return JSON.parse(localStorage.getItem(NKEY()))||null}catch(e){return null}}
+function nSave(s){try{localStorage.setItem(NKEY(),JSON.stringify(s))}catch(e){}}
+function checkNotifs(){
+ if(Live.state!=="ready")return;const m=myIni();if(!m)return;
+ const mineNow=DB.tasks.filter(t=>t.sp&&(isMine(t,m,"any")));
+ let s=nState();
+ if(!s){s={seen:mineNow.map(t=>t.sp),items:[]};nSave(s);return}
+ const seen=new Set(s.seen);let added=0;
+ mineNow.forEach(t=>{if(seen.has(t.sp))return;seen.add(t.sp);
+  const by=t.by||"";if(by&&Live.me&&by.toLowerCase()===Live.me.toLowerCase())return;
+  s.items.unshift({sp:t.sp,task:t.task,by:by||"Someone",ws:t.ws,end:t.end||"",when:new Date().toISOString(),read:false,pm:t.pm.some(p=>p.toLowerCase()===m.toLowerCase())});added++});
+ s.seen=[...seen];s.items=s.items.slice(0,60);nSave(s);
+ if(added){paintBell();toast(added===1?`\ud83d\udd14 ${s.items[0].by} added you to \u201c${short(s.items[0].task)}\u201d`:`\ud83d\udd14 You were added to ${added} tasks`)}}
+function paintBell(){const b=$("bellBtn");if(!b)return;const s=nState(),n=s?s.items.filter(x=>!x.read).length:0;
+ b.innerHTML=ico.bell+(n?`<span class="bdot">${n>9?"9+":n}</span>`:"");b.classList.toggle("act",!!n)}
+function renderBellPop(){const s=nState()||{items:[]},m=myIni();
+ $("bellPop").innerHTML=`<h6>Notifications</h6>${!m?`<div style="padding:4px 12px 12px;font-size:12.5px;color:var(--ink2);line-height:1.55">Link your initials in <b>Settings \u2192 Team &amp; initials</b> to be told when someone adds you to a task.</div>`:
+  s.items.length?s.items.slice(0,25).map((x,i)=>`<button class="pi nitem ${x.read?"":"unread"}" data-ni="${i}"><span class="dot" style="background:${x.read?"transparent":"var(--gold)"}"></span><span class="nm" style="white-space:normal"><b style="font-weight:600">${H(x.by)}</b> added you to <b style="font-weight:600">${H(x.task)}</b>${x.pm?" as project manager":""}<small style="display:block;color:var(--muted);margin-top:2px">${H(x.ws)}${x.end?" \u00b7 due "+fmt(x.end,1):""} \u00b7 ${ago(x.when)}</small></span></button>`).join(""):
+  `<div style="padding:6px 12px 14px;font-size:12.5px;color:var(--muted)">Nothing new. You\u2019ll see a note here when someone adds you to a task.</div>`}
+  ${s.items.length?`<div class="pfoot"><button class="link" id="nAll">Mark all as read</button><span class="sp"></span><button class="link" id="nClr" style="color:var(--muted)">Clear</button></div>`:""}`;
+ $("bellPop").querySelectorAll("[data-ni]").forEach(b=>b.onclick=()=>{const x=s.items[+b.dataset.ni];x.read=true;nSave(s);paintBell();closePops();const t=DB.tasks.find(y=>y.sp===x.sp);if(t)openTask(t.id);else toast("That task no longer exists")});
+ const a=$("nAll");if(a)a.onclick=()=>{s.items.forEach(x=>x.read=true);nSave(s);paintBell();renderBellPop()};
+ const c=$("nClr");if(c)c.onclick=()=>{s.items=[];nSave(s);paintBell();renderBellPop()};
+}
+
+/* ---------- Theme ---------- */
+const THKEY="b2c_theme";
+const isLight=()=>localStorage.getItem(THKEY)==="light";
+function applyTheme(){document.documentElement.classList.toggle("light",isLight());document.querySelector('meta[name="color-scheme"]').content=isLight()?"light":"dark"}
+function setTheme(v){v==="light"?localStorage.setItem(THKEY,"light"):localStorage.removeItem(THKEY);applyTheme();render()}
+applyTheme();
 
 /* ---------- Views ---------- */
 function render(){if(UI.view==="all"){UI.view="timeline";UI.tlTab="list"}const k=UI.view+"|"+UI.mineTab+"|"+UI.section+"|"+(UI.view==="timeline"?UI.tlTab:""),same=UI._lv===k;document.body.classList.toggle("nofade",same);UI._lv=k;
@@ -1191,7 +1324,7 @@ function vOverview(){
  const mrow=t=>`<div class="mrow" data-id="${t.id}">${doneBtn(t)}<span class="bar" style="background:${secColor(t.ws)};box-shadow:0 0 8px ${secColor(t.ws)}88"></span><div class="b"><div class="t">${H(t.task)}</div><div class="m"><span style="color:${PCH[t.pri]};font-weight:700">● ${t.pri}</span> · ${H(t.ws)} · ${Math.round(t.prog*100)}% done</div></div>${avatars(t)}<div style="width:96px;text-align:right">${dueChip(t)}</div></div>`;
  const who=UI.people.length?` · ${UI.people.length===1?H(UI.people[0]):UI.people.length+" people selected"}`:"";
  $("view").innerHTML=pageHead("Overview",T.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+who)+`<div class="g fade">
- ${(Live.hasPri&&Live.hasDesc&&Live.hasDone&&Live.hasHold)||window.__B2C_MOCK__?"":`<div class="card pad prwarn"><div><b>One-off setup: add new columns</b><span>${[!Live.hasPri&&"Priority",!Live.hasDesc&&"Description",!Live.hasDone&&"completion dates",!Live.hasHold&&"on-hold time"].filter(Boolean).join(", ")} won't be saved for everyone until the SharePoint list has the matching columns.</span></div><button class="btn gold sm" id="addPri">${ico.plus} Add columns</button></div>`}
+ ${(Live.hasPri&&Live.hasDesc&&Live.hasDone&&Live.hasHold&&Live.hasVis&&Live.hasNotify)||window.__B2C_MOCK__?"":`<div class="card pad prwarn"><div><b>One-off setup: add new columns</b><span>${[!Live.hasPri&&"Priority",!Live.hasDesc&&"Description",!Live.hasDone&&"completion dates",!Live.hasHold&&"on-hold time",!(Live.hasVis&&Live.hasNotify)&&"personal tasks and Teams notifications"].filter(Boolean).join(", ")} won't be saved for everyone until the SharePoint list has the matching columns.</span></div><button class="btn gold sm" id="addPri">${ico.plus} Add columns</button></div>`}
  <div class="card hero"><h2>${greet}</h2><p>There ${open.length===1?"is":"are"} <b>${open.length} open tasks</b> across ${DB.sections.length} sections — <b>${ip.length} in progress</b>, <b class="r">${over.length} overdue</b> and <b class="y">${soon.length} due in the next two weeks</b>. <b class="r">${qc.do.length} high-priority task${qc.do.length===1?" needs":"s need"} doing now</b>. ${thisM} task${thisM===1?"":"s"} completed so far this month.</p></div>
  <div class="kpis">
   ${kpi("Open tasks",open.length,`${ip.length} in progress · ${st["On hold"]} on hold`,ico.list,"var(--blue)","var(--bluebg)","open")}
@@ -1302,7 +1435,7 @@ function row(t,showSec){
  const first=UI.selMode?`<button class="pick ${sel?"on":""}" data-a="pick" title="Select">${ico.check}</button>`:doneBtn(t);
  return`<div class="tr ${t.status==="Complete"?"done":""} ${sel?"sel":""}" data-id="${t.id}">
  <div style="display:grid;place-items:center">${first}</div>
- <div><div class="tt" data-a="edit">${H(t.task)}</div>${t.desc?`<div class="td" title="${H(t.desc)}">${H(t.desc)}</div>`:""}<div class="tm">${avatars(t)}${showSec?`<span class="tag" style="background:${secColor(t.ws)}26;color:${secColor(t.ws)}">${H(t.ws)}</span>`:""}<span>${meta}</span></div></div>
+ <div><div class="tt" data-a="edit">${isPersonal(t)?`<span class="pvbadge" title="Personal \u2013 only visible in My tasks to the people on it">${ico.lock}</span>`:""}${H(t.task)}</div>${t.desc?`<div class="td" title="${H(t.desc)}">${H(t.desc)}</div>`:""}<div class="tm">${avatars(t)}${showSec?`<span class="tag" style="background:${secColor(t.ws)}26;color:${secColor(t.ws)}">${H(t.ws)}</span>`:""}<span>${meta}</span></div></div>
  <select class="ssel psel" data-a="pri" style="--pc:${PCH[t.pri]}" title="Priority">${PRIS.map(x=>`<option ${x===t.pri?"selected":""}>${x}</option>`).join("")}</select>
  <div class="prog"><input type="range" min="0" max="100" step="5" value="${p}" data-a="prog" style="--p:${p}%;--c:${c}"><b>${p}%</b></div>
  <input type="date" class="dt ${t.start?"":"noval"}" value="${t.start||""}" data-a="start" title="Start date">
@@ -1474,12 +1607,14 @@ function chipInput(host,initial,onChange){
 let editing=null;
 function openTask(id,sec){
  if(!DB.sections.length){toast("Add a section first");return}
- const t=id?DB.tasks.find(x=>x.id===id):{id:null,task:"",ws:sec||UI.section||DB.sections[0].name,pm:[],an:[],prog:0,status:"Not started",pri:"Medium",start:iso(T),end:"",notes:"",desc:""};
+ const t=id?DB.tasks.find(x=>x.id===id):{id:null,task:"",ws:sec||UI.section||DB.sections[0].name,pm:[],an:[],prog:0,status:"Not started",pri:"Medium",start:iso(T),end:"",notes:"",desc:"",vis:UI.view==="mine"?"Team":"Team",owner:""};
  editing={...t,pm:[...t.pm],an:[...t.an]};
  $("drawer").innerHTML=`<div class="dh"><div><div class="k">${id?"Edit task":"New task"}</div><h3>${id?H(short(t.task)):"Add a task"}</h3></div><button class="x" id="dx">×</button></div>
  ${id?`<button class="bigdone ${t.status==="Complete"?"on":""}" id="dDone"><span class="done-btn ${t.status==="Complete"?"on":""}">${ico.check}</span><span><b>${t.status==="Complete"?"Completed":"Mark as complete"}</b><small>${t.status==="Complete"?"Click to reopen this task":"One click – saves and closes"}</small></span></button>`:""}
  <div class="db">
   <div class="f"><label>Task name</label><textarea class="fld title" id="fTask" rows="2" placeholder="e.g. Q4 2026 lettings index slides">${H(t.task)}</textarea></div>
+  <label class="vistog"><input type="checkbox" id="fVis" ${t.vis==="Personal"?"":"checked"}><i></i><span><b>Show in the team Project Flow</b><small id="fVisH">${t.vis==="Personal"?"Personal \u2013 only you and the people on it see it, in My tasks. Left out of team figures and analytics.":"Visible to everyone and counted in team figures"}</small></span></label>
+  ${Live.hasVis||MOCK?"":`<div class="rchint" style="margin-top:-8px;color:var(--amber)">One-off setup needed for personal tasks: Settings \u2192 SharePoint setup \u2192 Set up missing items.</div>`}
   <div class="f"><label>Description <small>(optional)</small></label><textarea class="fld" id="fDesc" rows="3" placeholder="What does this task involve? Scope, deliverables, who it's for…">${H(t.desc||"")}</textarea></div>
   <div class="f"><label>Section</label><select class="fld" id="fWs">${DB.sections.map(s=>`<option ${s.name===t.ws?"selected":""}>${H(s.name)}</option>`).join("")}<option value="__new">+ Create new section…</option></select></div>
   <div class="f"><label>Project managers <small>· add as many as needed</small></label><div id="fPm"></div></div>
@@ -1509,16 +1644,17 @@ function openTask(id,sec){
  $("fSt").querySelectorAll("button").forEach(b=>b.onclick=()=>{setStatus(editing,b.dataset.s);syncP()});
  $("fPr").querySelectorAll("button").forEach(b=>b.onclick=()=>{editing.pri=b.dataset.p;syncP()});
  $("fStart").onchange=$("fEnd").onchange=syncD;
+ $("fVis").onchange=e=>{$("fVisH").textContent=e.target.checked?"Visible to everyone and counted in team figures":"Personal \u2013 only you and the people on it see it, in My tasks. Left out of team figures and analytics."};
  $("fWs").onchange=e=>{if(e.target.value==="__new"){e.target.value=editing.ws;sectionModal(null,name=>{const o=document.createElement("option");o.textContent=name;o.selected=true;e.target.insertBefore(o,e.target.lastElementChild)})}};
  $("dx").onclick=$("dCancel").onclick=closeDrawer;
  const commit=()=>{
   const ae=document.activeElement;if(ae&&ae.closest&&ae.closest(".chipin"))ae.blur();
   const name=$("fTask").value.trim();if(!name){$("fTask").focus();toast("Give the task a name");return false}
   const s=$("fStart").value||null,e=$("fEnd").value||null;if(s&&e&&e<s){toast("End date can't be before the start date");return false}
-  Object.assign(editing,{task:name,ws:$("fWs").value,start:s,end:e,notes:$("fNotes").value.trim(),desc:$("fDesc").value.trim()});touch(editing);return true};
+  Object.assign(editing,{task:name,ws:$("fWs").value,start:s,end:e,notes:$("fNotes").value.trim(),desc:$("fDesc").value.trim(),vis:$("fVis").checked?"Team":"Personal",owner:$("fVis").checked?(editing.owner||""):(editing.owner||Live.email||"")});touch(editing);return true};
  $("dSave").onclick=()=>{if(!commit())return;
   if(id){Object.assign(DB.tasks.find(x=>x.id===id),editing);save("Changes saved")}
-  else{editing.id=-Date.now();DB.tasks.push(editing);save("Task added to "+editing.ws)}
+  else{editing.id=-Date.now();DB.tasks.push(editing);save(isPersonal(editing)?"Personal task added \u2013 find it in My tasks":"Task added to "+editing.ws)}
   closeDrawer();render()};
  if(id){
   $("dDone").onclick=()=>{if(!commit())return;const tt=DB.tasks.find(x=>x.id===id);const bak={...tt,pm:[...tt.pm],an:[...tt.an]};
@@ -1659,7 +1795,7 @@ const MOCK=!!window.__B2C_MOCK__;
 const Live=(()=>{
  const G="https://graph.microsoft.com/v1.0";
  const SCOPES=["User.Read","Sites.ReadWrite.All"];
- let TF="Title,Section,ProjectManagers,Analysts,Progress,Status,StartDate,EndDate,Notes";let hasPri=false,hasDesc=false,hasDone=false,hasHold=false,actListId=null;
+ let TF="Title,Section,ProjectManagers,Analysts,Progress,Status,StartDate,EndDate,Notes";let hasPri=false,hasDesc=false,hasDone=false,hasHold=false,hasVis=false,hasNotify=false,actListId=null;
  let pca=null,account=null,siteId=null,taskListId=null,secListId=null,peopleListId=null,listUrl="";
  let state="init",msg="",me="",lastPull=0,timer=null,pushing=false,dirty=false,pollT=null,retryT=null,progress="";
  const snapT=new Map(),snapS=new Map();
@@ -1708,11 +1844,11 @@ const Live=(()=>{
  /* ---------- Mapping ---------- */
  const iso2sp=d=>d?d+"T00:00:00Z":null;
  const sp2iso=v=>v?new Date(new Date(v).getTime()+6*36e5).toISOString().slice(0,10):null;
- const ser=t=>JSON.stringify([t.ws,t.task,t.pm.join("/"),t.an.join("/"),Math.round(t.prog*100),t.status,t.start||"",t.end||"",t.notes||"",t.pri,t.desc||"",t.done||"",t.doneBy||"",t.holdDays||0,t.holdSince||""]);
+ const ser=t=>JSON.stringify([t.ws,t.task,t.pm.join("/"),t.an.join("/"),Math.round(t.prog*100),t.status,t.start||"",t.end||"",t.notes||"",t.pri,t.desc||"",t.done||"",t.doneBy||"",t.holdDays||0,t.holdSince||"",t.vis||"Team",t.owner||""]);
  const sser=s=>JSON.stringify([s.name,s.color,s.order]);
- const toFields=t=>({...(hasHold?{HoldDays:+t.holdDays||0,HoldSince:t.holdSince||null}:{}),...(hasDone?{CompletedOn:t.done||null,CompletedBy:t.done?(t.doneBy||""):""}:{}),...(hasPri?{Priority:t.pri}:{}),...(hasDesc?{Description:t.desc||""}:{}),Title:t.task,Section:t.ws,ProjectManagers:t.pm.join("/"),Analysts:t.an.join("/"),Progress:Math.round(t.prog*100)/100,Status:t.status,StartDate:iso2sp(t.start),EndDate:iso2sp(t.end),Notes:t.notes||""});
+ const toFields=t=>({...(hasVis?{Visibility:t.vis||"Team",Owner:t.owner||""}:{}),...(hasNotify?{NotifyTo:t._notifyTo||"",NotifyNote:t._notifyNote||""}:{}),...(hasHold?{HoldDays:+t.holdDays||0,HoldSince:t.holdSince||null}:{}),...(hasDone?{CompletedOn:t.done||null,CompletedBy:t.done?(t.doneBy||""):""}:{}),...(hasPri?{Priority:t.pri}:{}),...(hasDesc?{Description:t.desc||""}:{}),Title:t.task,Section:t.ws,ProjectManagers:t.pm.join("/"),Analysts:t.an.join("/"),Progress:Math.round(t.prog*100)/100,Status:t.status,StartDate:iso2sp(t.start),EndDate:iso2sp(t.end),Notes:t.notes||""});
  const toSFields=s=>({Title:s.name,Color:s.color,SortOrder:s.order});
- function toTask(it){const f=it.fields||{};const t=norm({id:+it.id,sp:String(it.id),ws:f.Section||"Unsorted",task:f.Title||"(untitled)",pm:f.ProjectManagers||"",an:f.Analysts||"",prog:+f.Progress||0,status:f.Status||"",start:sp2iso(f.StartDate),end:sp2iso(f.EndDate),notes:f.Notes||"",pri:f.Priority||"",desc:f.Description||"",done:f.CompletedOn||null,doneBy:f.CompletedBy||"",holdDays:+f.HoldDays||0,holdSince:f.HoldSince||null});
+ function toTask(it){const f=it.fields||{};const t=norm({id:+it.id,sp:String(it.id),ws:f.Section||"Unsorted",task:f.Title||"(untitled)",pm:f.ProjectManagers||"",an:f.Analysts||"",prog:+f.Progress||0,status:f.Status||"",start:sp2iso(f.StartDate),end:sp2iso(f.EndDate),notes:f.Notes||"",pri:f.Priority||"",desc:f.Description||"",done:f.CompletedOn||null,doneBy:f.CompletedBy||"",holdDays:+f.HoldDays||0,holdSince:f.HoldSince||null,vis:f.Visibility||"Team",owner:f.Owner||""});
   if(t.status==="Complete")t.prog=1;t.updated=it.lastModifiedDateTime;t.by=(it.lastModifiedBy&&it.lastModifiedBy.user&&it.lastModifiedBy.user.displayName)||"";return t}
  function toSec(it,i){const f=it.fields||{};return{sp:String(it.id),name:f.Title||"Section",color:/^#[0-9a-f]{6}$/i.test(f.Color||"")?f.Color:PALETTE[i%PALETTE.length],order:f.SortOrder!=null?+f.SortOrder:i+1}}
 
@@ -1743,7 +1879,7 @@ const Live=(()=>{
   try{const {tasks,secs}=await fetchAll();if(pushing)return;
    const a=merge(DB.tasks,tasks,snapT,ser),b=merge(DB.sections,secs,snapS,sser);
    DB.tasks=a.res;DB.sections=b.res.sort((x,y)=>(x.order??999)-(y.order??999));lastPull=Date.now();
-   if(a.changed||b.changed)safeRender()}catch(e){if(e.status===401||e.status===403)set("err",e.message)}}
+   if(a.changed||b.changed)safeRender();checkNotifs()}catch(e){if(e.status===401||e.status===403)set("err",e.message)}}
 
  /* ---------- Push local changes (diff vs last-known server state) ---------- */
  async function push(){
@@ -1758,7 +1894,13 @@ const Live=(()=>{
    else if(sser(s)!==snapS.get(s.sp)){reqs.push({method:"PATCH",url:`${SU}/${s.sp}/fields`,body:toSFields(s)});meta.push({k:"su",o:s,v:sser(s),old:snapS.get(s.sp)})}}
   const ls=new Set(DB.sections.filter(s=>s.sp).map(s=>s.sp));
   for(const sp of snapS.keys())if(!ls.has(sp)){reqs.push({method:"DELETE",url:`${SU}/${sp}`});meta.push({k:"sd",sp,old:snapS.get(sp)})}
+  const iniEmail=ini=>{const p=pInfo(ini);return p&&p.email?p.email:""},myE=(me&&Live.email||"").toLowerCase();
+  const people0=v=>{try{const o=JSON.parse(v||"[]");return new Set([...String(o[2]||"").split("/"),...String(o[3]||"").split("/")].filter(Boolean).map(x=>x.toLowerCase()))}catch(e){return new Set()}};
+  const notifyFor=(t,oldV)=>{const before=people0(oldV),now=people(t),added=now.filter(p=>!before.has(p.toLowerCase()));
+   const em=[...new Set(added.map(iniEmail).filter(e=>e&&e.toLowerCase()!==myE))];
+   t._notifyTo=em.join(";");t._notifyNote=em.length?`${me||"Someone"} added you to \u201c${t.task}\u201d${t.end?" \u2013 due "+fmt(t.end,1):""}${isPersonal(t)?" (personal task)":""}`:"";};
   for(const t of DB.tasks){
+   notifyFor(t,t.sp&&snapT.has(t.sp)?snapT.get(t.sp):"[]");
    if(!t.sp||!snapT.has(t.sp)){reqs.push({method:"POST",url:TU,body:{fields:toFields(t)}});meta.push({k:"tc",o:t,v:ser(t)})}
    else{const v=ser(t);if(v!==snapT.get(t.sp)){reqs.push({method:"PATCH",url:`${TU}/${t.sp}/fields`,body:toFields(t)});meta.push({k:"tu",o:t,v,old:snapT.get(t.sp)})}}}
   const lt=new Set(DB.tasks.filter(t=>t.sp).map(t=>t.sp));
@@ -1808,11 +1950,11 @@ const Live=(()=>{
   snapT.clear();snapS.clear();tasks.forEach(t=>snapT.set(t.sp,ser(t)));secs.forEach(s=>snapS.set(s.sp,sser(s)));
   DB.tasks=tasks;DB.sections=secs;lastPull=Date.now();
   set(tasks.length||secs.length?"ready":"empty");render();
-  setTimeout(()=>syncNames().catch(()=>{}),1500);
+  setTimeout(()=>syncNames().catch(()=>{}),1500);setTimeout(checkNotifs,600);
   clearInterval(pollT);pollT=setInterval(()=>{if(document.visibilityState==="visible")pull()},CONFIG.pollSeconds*1000)}
  async function checkPri(){
-  try{const j=await api(`/sites/${siteId}/lists/${taskListId}/columns?$select=name`);const cn=(j.value||[]).map(c=>c.name);hasPri=cn.includes("Priority");hasDesc=cn.includes("Description");hasDone=cn.includes("CompletedOn")&&cn.includes("CompletedBy");hasHold=cn.includes("HoldDays")&&cn.includes("HoldSince")}catch(e){hasPri=false;hasDesc=false;hasDone=false;hasHold=false}
-  TF="Title,Section,ProjectManagers,Analysts,Progress,Status,StartDate,EndDate,Notes"+(hasPri?",Priority":"")+(hasDesc?",Description":"")+(hasDone?",CompletedOn,CompletedBy":"")+(hasHold?",HoldDays,HoldSince":"")}
+  try{const j=await api(`/sites/${siteId}/lists/${taskListId}/columns?$select=name`);const cn=(j.value||[]).map(c=>c.name);hasPri=cn.includes("Priority");hasDesc=cn.includes("Description");hasDone=cn.includes("CompletedOn")&&cn.includes("CompletedBy");hasHold=cn.includes("HoldDays")&&cn.includes("HoldSince");hasVis=cn.includes("Visibility")&&cn.includes("Owner");hasNotify=cn.includes("NotifyTo")&&cn.includes("NotifyNote")}catch(e){hasVis=false;hasNotify=false;hasPri=false;hasDesc=false;hasDone=false;hasHold=false}
+  TF="Title,Section,ProjectManagers,Analysts,Progress,Status,StartDate,EndDate,Notes"+(hasPri?",Priority":"")+(hasDesc?",Description":"")+(hasDone?",CompletedOn,CompletedBy":"")+(hasHold?",HoldDays,HoldSince":"")+(hasVis?",Visibility,Owner":"")}
  async function addPriColumn(){
   const C=`/sites/${siteId}/lists/${taskListId}/columns`,sc=["Sites.Manage.All"];
   if(!hasPri)await api(C,{method:"POST",body:JSON.stringify({name:"Priority",displayName:"Priority",choice:{choices:PRIS,displayAs:"dropDownMenu"},defaultValue:{value:"Medium"}})},sc);
@@ -1823,9 +1965,14 @@ const Live=(()=>{
   if(!hasHold){const cs=(await api(C+"?$select=name")).value.map(c=>c.name);
    if(!cs.includes("HoldDays"))await api(C,{method:"POST",body:JSON.stringify({name:"HoldDays",displayName:"HoldDays",number:{}})},sc);
    if(!cs.includes("HoldSince"))await api(C,{method:"POST",body:JSON.stringify({name:"HoldSince",displayName:"HoldSince",dateTime:{format:"dateTime"}})},sc)}
-  await checkPri();if(!hasPri||!hasDesc||!hasDone||!hasHold)throw new Error("Column not found after creating it");
-  const keep=new Map(DB.tasks.filter(t=>t.sp).map(t=>[t.sp,[t.pri,t.desc,t.done,t.doneBy,t.holdDays,t.holdSince]]));await connect();
-  DB.tasks.forEach(t=>{const p=keep.get(t.sp);if(p){t.pri=p[0];t.desc=p[1];if(p[2]&&!t.done){t.done=p[2];t.doneBy=p[3]}if(p[4]&&!t.holdDays)t.holdDays=p[4];if(p[5]&&!t.holdSince)t.holdSince=p[5]}});push()}
+  {const cs=(await api(C+"?$select=name")).value.map(c=>c.name);
+   if(!cs.includes("Visibility"))await api(C,{method:"POST",body:JSON.stringify({name:"Visibility",displayName:"Visibility",choice:{choices:["Team","Personal"],displayAs:"dropDownMenu"},defaultValue:{value:"Team"}})},sc);
+   if(!cs.includes("Owner"))await api(C,{method:"POST",body:JSON.stringify({name:"Owner",displayName:"Owner",text:{}})},sc);
+   if(!cs.includes("NotifyTo"))await api(C,{method:"POST",body:JSON.stringify({name:"NotifyTo",displayName:"NotifyTo",text:{}})},sc);
+   if(!cs.includes("NotifyNote"))await api(C,{method:"POST",body:JSON.stringify({name:"NotifyNote",displayName:"NotifyNote",text:{allowMultipleLines:true}})},sc)}
+  await checkPri();if(!hasPri||!hasDesc||!hasDone||!hasHold||!hasVis||!hasNotify)throw new Error("Column not found after creating it");
+  const keep=new Map(DB.tasks.filter(t=>t.sp).map(t=>[t.sp,[t.pri,t.desc,t.done,t.doneBy,t.holdDays,t.holdSince,t.vis,t.owner]]));await connect();
+  DB.tasks.forEach(t=>{const p=keep.get(t.sp);if(p){t.pri=p[0];t.desc=p[1];if(p[2]&&!t.done){t.done=p[2];t.doneBy=p[3]}if(p[4]&&!t.holdDays)t.holdDays=p[4];if(p[5]&&!t.holdSince)t.holdSince=p[5];if(p[6]==="Personal"){t.vis="Personal";t.owner=p[7]||t.owner}}});push()}
  async function createActivityList(){
   await api(`/sites/${siteId}/lists`,{method:"POST",body:JSON.stringify({displayName:CONFIG.activityList,list:{template:"genericList"},columns:[{name:"Action",text:{}},{name:"TaskRef",text:{}},{name:"Details",text:{allowMultipleLines:true}},{name:"UserName",text:{}}]})},["Sites.Manage.All"]);
   await findLists();if(!actListId)throw new Error("List not found after creating it")}
@@ -1878,7 +2025,7 @@ const Live=(()=>{
   const mk=(name,cols)=>api(`/sites/${siteId}/lists`,{method:"POST",body:JSON.stringify({displayName:name,list:{template:"genericList"},columns:cols})},sc);
   if(!taskListId)await mk(CONFIG.tasksList,[{name:"Section",text:{}},{name:"ProjectManagers",text:{}},{name:"Analysts",text:{}},{name:"Progress",number:{}},
    {name:"Status",choice:{choices:STATUSES,displayAs:"dropDownMenu"}},{name:"StartDate",dateTime:{format:"dateOnly"}},{name:"EndDate",dateTime:{format:"dateOnly"}},
-   {name:"Notes",text:{allowMultipleLines:true,linesForEditing:6}},{name:"Description",text:{allowMultipleLines:true,linesForEditing:6}},{name:"Priority",choice:{choices:PRIS,displayAs:"dropDownMenu"},defaultValue:{value:"Medium"}},{name:"CompletedOn",dateTime:{format:"dateTime"}},{name:"CompletedBy",text:{}},{name:"HoldDays",number:{}},{name:"HoldSince",dateTime:{format:"dateTime"}}]);
+   {name:"Notes",text:{allowMultipleLines:true,linesForEditing:6}},{name:"Description",text:{allowMultipleLines:true,linesForEditing:6}},{name:"Priority",choice:{choices:PRIS,displayAs:"dropDownMenu"},defaultValue:{value:"Medium"}},{name:"CompletedOn",dateTime:{format:"dateTime"}},{name:"CompletedBy",text:{}},{name:"HoldDays",number:{}},{name:"HoldSince",dateTime:{format:"dateTime"}},{name:"Visibility",choice:{choices:["Team","Personal"],displayAs:"dropDownMenu"},defaultValue:{value:"Team"}},{name:"Owner",text:{}},{name:"NotifyTo",text:{}},{name:"NotifyNote",text:{allowMultipleLines:true}}]);
   if(!secListId)await mk(CONFIG.sectionsList,[{name:"Color",text:{}},{name:"SortOrder",number:{}}]);
   if(!actListId)await mk(CONFIG.activityList,[{name:"Action",text:{}},{name:"TaskRef",text:{}},{name:"Details",text:{allowMultipleLines:true}},{name:"UserName",text:{}}]).catch(()=>{});
   if(!peopleListId)await mk(CONFIG.peopleList,[{name:"Email",text:{}},{name:"DisplayName",text:{}}]).catch(()=>{});
@@ -1892,7 +2039,7 @@ const Live=(()=>{
   const base=-Date.now();d.tasks.forEach((t,i)=>{delete t.sp;t.id=base-i;DB.tasks.push(t)});
   set("ready");go("overview");toast("Uploading to SharePoint – keep this tab open until it finishes");await push();
   if(state==="ready")toast(`Imported ${d.tasks.length.toLocaleString("en-GB")} tasks – everyone can see them now`)}
- return{lookupNames,syncNames,get hasHold(){return hasHold},get hasDone(){return hasDone},get hasDesc(){return hasDesc},get hasAct(){return!!actListId},createActivityList,getActivity,deletePerson,get hasPeople(){return!!peopleListId},get email(){return MOCK?"test.user@savills.com":(account&&account.username)||""},createPeopleList,savePeople,get hasPri(){return hasPri},addPriColumn,init,pull,push,signIn,signOut,createLists,startFresh,importWorkbook,configured,
+ return{get email(){return MOCK?"test.user@savills.com":(account&&account.username)||""},get hasVis(){return hasVis},get hasNotify(){return hasNotify},lookupNames,syncNames,get hasHold(){return hasHold},get hasDone(){return hasDone},get hasDesc(){return hasDesc},get hasAct(){return!!actListId},createActivityList,getActivity,deletePerson,get hasPeople(){return!!peopleListId},get email(){return MOCK?"test.user@savills.com":(account&&account.username)||""},createPeopleList,savePeople,get hasPri(){return hasPri},addPriColumn,init,pull,push,signIn,signOut,createLists,startFresh,importWorkbook,configured,
   schedule(){clearTimeout(timer);timer=setTimeout(push,400)},
    pending:()=>pushing||DB.tasks.some(t=>!t.sp||!snapT.has(t.sp)||ser(t)!==snapT.get(t.sp)),
   get state(){return state},get msg(){return msg},get me(){return me},get lastPull(){return lastPull},get listUrl(){return listUrl},get account(){return account}}
@@ -1936,7 +2083,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePops();$("scri
  if(e.key==="/"&&!typing){e.preventDefault();$("q").focus()}});
 window.addEventListener("focus",()=>Live.pull());
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)Live.pull()});
-function fitNav(){const n=$("topnav"),tb=n.querySelector(".tabs"),cls=["c1","c2","c3","c4","c5","c6","c7"];n.classList.remove(...cls);
+function fitNav(){const n=$("topnav"),tb=n.querySelector(".tabs"),cls=["c1","c2","c3","c4","c5","c6","c7","c8","c9"];n.classList.remove(...cls);
  const over=()=>{const cs=getComputedStyle(n),kids=[...n.children].filter(k=>k.offsetParent&&!k.classList.contains("sp"));
   const w=kids.reduce((a,k)=>a+k.offsetWidth,0)+parseFloat(cs.columnGap||10)*(kids.length)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
   return w>n.clientWidth+1||n.scrollWidth>n.clientWidth+1||n.querySelector(".search").offsetWidth<=136};
@@ -2230,7 +2377,7 @@ const fd=n=>n==null?"–":(Math.abs(n)<10&&n%1?n.toFixed(1):Math.round(n))+"d";
 const planDur=t=>{if(!t.start)return null;const f=t.done?new Date(t.done):t.end?D(t.end):null;if(!f)return null;const fin=new Date(f.getFullYear(),f.getMonth(),f.getDate());const x=dayDiff(D(t.start),fin)-holdTotal(t,fin);return x>=0&&x<400?x:(x<0&&x>-400?0:null)};
 const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 function anFilter(t){const A=UI.an,q=UI.q.toLowerCase();
- return(!q||(t.task+" "+(t.desc||"")+" "+t.pm.join(" ")+" "+t.an.join(" ")+" "+t.ws).toLowerCase().includes(q))&&matchPeople(t)&&(!UI.sections.size||UI.sections.has(t.ws))&&(!UI.pris.size||UI.pris.has(t.pri))}
+ return!isPersonal(t)&&(!q||(t.task+" "+(t.desc||"")+" "+t.pm.join(" ")+" "+t.an.join(" ")+" "+t.ws).toLowerCase().includes(q))&&matchPeople(t)&&(!UI.sections.size||UI.sections.has(t.ws))&&(!UI.pris.size||UI.pris.has(t.pri))}
 /* group repeated / recurring work into series */
 function seriesKey(t){const r=window.getRec?getRec(t):null;if(r&&r.sid)return"r:"+r.sid;
  let b=t.task;try{const d=window.detectPeriod&&detectPeriod(t.task,t.start||t.end);if(d&&d.base)b=d.base}catch(e){}
