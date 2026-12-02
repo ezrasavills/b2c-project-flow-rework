@@ -507,7 +507,7 @@ textarea.fld.title{font-size:15.5px;font-weight:600;min-height:56px}
 .topnav.c6 .gbtn.prim .tl{display:none}.topnav.c6 .gbtn.prim{width:40px;padding:0;justify-content:center}
 .topnav.c7 #pplBtn,.topnav.c7 #fltBtn{padding:0 11px}
 .topnav.c8 #thmBtn{display:none}
-.topnav.c9 #syncBtn{display:none}.topnav.c9 .search{flex-basis:130px}
+.topnav.c9 #syncBtn{display:none}.topnav.c4 .liveage{display:none}.topnav.c9 .search{flex-basis:130px}
 @media(max-width:1100px){.ov2{grid-template-columns:minmax(0,1fr)!important}.secbars{grid-template-columns:minmax(0,1fr)}}
 .ov2 svg{max-height:420px}
 @media(max-width:780px){.topnav{flex-wrap:wrap}.tabs{order:9;flex:1 1 100%}.topnav>.sp{display:none}.search{flex:1 1 120px}}
@@ -692,6 +692,7 @@ input[type=range]:disabled{opacity:.55;cursor:not-allowed}
 .subplus{width:17px;text-align:center;color:var(--muted);font-weight:700}
 .hidn{font-style:normal;font-size:11px;color:var(--muted);font-weight:500;margin-left:2px}
 html.light .subi .cb{border-color:rgba(16,24,40,.3)}html.light .sublist{background:rgba(16,24,40,.03)}html.light .gsub .nm{background:#fff}html.light .subchip{background:#fff}
+.liveage{flex:none;font-size:11px;color:var(--muted);white-space:nowrap;padding:0 2px}.liveage.stale{color:var(--amber)}.liveage.bad{color:var(--red);font-weight:600}
 </style>
 </head>
 <body>
@@ -713,6 +714,7 @@ html.light .subi .cb{border-color:rgba(16,24,40,.3)}html.light .sublist{backgrou
   <span style="position:relative"><button id="bellBtn" title="Notifications" class="gbtn icon"></button><div class="pop r" id="bellPop" style="width:380px;max-width:calc(100vw - 40px)"></div></span>
   <button id="thmBtn" title="Switch light / dark" class="gbtn icon"></button>
   <button id="setBtn" title="Settings" class="gbtn icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  <span class="liveage" id="liveAge" title="When this page last fetched changes from SharePoint"></span>
   <span style="position:relative"><button class="sync off" id="syncBtn" title="Connection status – click for settings"><i></i><span id="syncTxt">Connecting…</span></button><div class="pop r" id="syncPop" style="display:none"></div></span>
   <button class="gbtn prim" id="newTask"><b>+</b><span class="tl">New task</span></button>
  </nav>
@@ -1174,6 +1176,7 @@ function vSettings(){
  </div>
  <div class="card pad setcard"><div class="ch"><h3><span class="ic">${ico.db}</span>Shared data</h3></div>
   ${row(`<span class="${ok?"okdot":"nodot"}"></span>${ok?"Live – changes save instantly":st==="busy"?"Saving…":H(Live.msg||"Not connected")}`,Live.lastPull?`Last refreshed ${new Date(Live.lastPull).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · refreshes every ${CONFIG.pollSeconds} seconds`:"",`<button class="btn sm" id="sRef">${ico.refresh} Refresh now</button>`)}
+  ${Live.failInfo.length?`<div class="setrow"><div class="b"><b style="color:var(--red)">Not saved yet</b><small>${Live.failInfo.slice(0,8).map(f=>`\u201c${H(f.task)}\u201d \u2013 ${H(f.err)}`).join("<br>")}</small></div></div>`:""}
   ${row("SharePoint list","Open the underlying task list in SharePoint",Live.listUrl?`<button class="btn sm" id="sOpen">${ico.link} Open</button>`:"")}
  </div>
  <div class="card pad setcard"><div class="ch"><h3><span class="ic">${ico.done}</span>Clearing old tasks</h3></div>
@@ -1861,15 +1864,18 @@ const Live=(()=>{
  const SCOPES=["User.Read","Sites.ReadWrite.All"];
  let TF="Title,Section,ProjectManagers,Analysts,Progress,Status,StartDate,EndDate,Notes";let hasPri=false,hasDesc=false,hasDone=false,hasHold=false,hasVis=false,hasNotify=false,hasSub=false,actListId=null;
  let pca=null,account=null,siteId=null,taskListId=null,secListId=null,peopleListId=null,listUrl="";
- let state="init",msg="",me="",lastPull=0,timer=null,pushing=false,dirty=false,pollT=null,retryT=null,progress="";
+ let state="init",msg="",me="",lastPull=0,pulling=false,lastErr="",failInfo=[],timer=null,pushing=false,dirty=false,pollT=null,retryT=null,progress="";
  const snapT=new Map(),snapS=new Map();
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const configured=()=>MOCK||(CONFIG.clientId&&!/PASTE/i.test(CONFIG.clientId)&&CONFIG.tenantId&&!/PASTE/i.test(CONFIG.tenantId));
 
  function set(s,m){state=s;msg=m||"";paint()}
+ function paintAge(){const el=$("liveAge");if(!el)return;if(!lastPull){el.textContent="";return}const s=Math.round((Date.now()-lastPull)/1000);
+  el.textContent=state==="err"?"Sync issue":s<60?"Updated "+s+"s ago":"Updated "+Math.floor(s/60)+"m ago";el.className="liveage "+(state==="err"?"bad":s>90?"stale":"")}
+ setInterval(paintAge,5000);
  function paint(){const b=$("syncBtn");if(!b)return;
   const map={ready:["ok","Live"+(me?" · "+me.split(" ")[0]:"")],busy:["busy",progress||"Saving…"],err:["err","Sync issue – retrying"]};
-  const [c,t]=map[state]||["off",{config:"Not configured",signin:"Sign in",setup:"Setup needed",empty:"Setup needed",error:"Offline"}[state]||"Connecting…"];
+  paintAge();const [c,t]=map[state]||["off",{config:"Not configured",signin:"Sign in",setup:"Setup needed",empty:"Setup needed",error:"Offline"}[state]||"Connecting…"];
   b.className="sync "+c;$("syncTxt").textContent=t;b.title=msg||""}
 
  /* ---------- Auth ---------- */
@@ -1939,11 +1945,11 @@ const Live=(()=>{
   return{tasks:ti.map(toTask),secs:si.map(toSec).sort((a,b)=>a.order-b.order)}}
 
  async function pull(){
-  if(state!=="ready"||pushing)return;
-  try{const {tasks,secs}=await fetchAll();if(pushing)return;
+  if(!["ready","err","busy"].includes(state)||pulling)return;pulling=true;
+  try{const {tasks,secs}=await fetchAll();
    const a=merge(DB.tasks,tasks,snapT,ser),b=merge(DB.sections,secs,snapS,sser);
    DB.tasks=a.res;DB.sections=b.res.sort((x,y)=>(x.order??999)-(y.order??999));lastPull=Date.now();
-   if(a.changed||b.changed)safeRender();checkNotifs()}catch(e){if(e.status===401||e.status===403)set("err",e.message)}}
+   if(a.changed||b.changed)safeRender();else paintAge();checkNotifs()}catch(e){lastErr=e.message;if(e.status===401||e.status===403)set("err",e.message)}finally{pulling=false}}
 
  /* ---------- Push local changes (diff vs last-known server state) ---------- */
  async function push(){
@@ -1992,7 +1998,12 @@ const Live=(()=>{
    if(!isNew&&o[7]!==(t.end||"")&&t.status!=="Complete"&&o[5]!=="Complete"){const from=o[7]?fmt(o[7],1):"no due date",to=t.end?fmt(t.end,1):"no due date";
     stay.forEach(k=>say(k,`${who} changed the due date of ${q} from ${from} to ${to}.`))}
    const items=Object.entries(msgs).map(([to,m])=>{const role=now[m.k]?roleTxt(now[m.k]).replace(/^./,c=>c.toUpperCase()):"No longer on this task";
-    return{to,name:firstOf(to),text:m.lines.join(" "),lines:m.lines,teams:m.lines.join("<br>"),html:mailHtml(to,m.lines,t,role),
+    const card={type:"AdaptiveCard",$schema:"http://adaptivecards.io/schemas/adaptive-card.json",version:"1.4",body:[
+      {type:"TextBlock",text:"B2C Project Flow",weight:"Bolder",color:"Accent",size:"Small"},
+      ...m.lines.map(l=>({type:"TextBlock",text:l,wrap:true,spacing:"Small"})),
+      {type:"FactSet",spacing:"Medium",facts:[{title:"Task",value:t.task},{title:"Section",value:t.ws},{title:"Your role",value:role},...(t.end?[{title:"Due",value:fmt(t.end,1)}]:[]),{title:"Priority",value:t.pri}]}],
+      actions:[{type:"Action.OpenUrl",title:"Open B2C Project Flow",url:dashUrl}]};
+     return{to,card:JSON.stringify(card),name:firstOf(to),text:m.lines.join(" "),lines:m.lines,teams:m.lines.join("<br>"),html:mailHtml(to,m.lines,t,role),
      subject:m.lines.length>1?"Updates to "+t.task:m.lines[0].replace(/\.$/,""),task:t.task,section:t.ws,due:t.end?fmt(t.end,1):"",role,link:dashUrl}});
    t._notifyTo=items.map(i=>i.to).join(";");t._notifyNote=items.length===1?items[0].text:items.length?`${who} updated ${q}`:"";
    t._notifyJson=items.length?JSON.stringify({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),items}):"";};
@@ -2003,16 +2014,16 @@ const Live=(()=>{
   const lt=new Set(DB.tasks.filter(t=>t.sp).map(t=>t.sp));
   for(const sp of snapT.keys())if(!lt.has(sp)){reqs.push({method:"DELETE",url:`${TU}/${sp}`});meta.push({k:"td",sp,old:snapT.get(sp)})}
   if(!reqs.length){pushing=false;if(state!=="ready")set("ready");return}
-  progress="";set("busy");let created=false,fail=0;
+  progress="";set("busy");let created=false,fail=0;failInfo=[];
   try{
    const out=await batch(reqs,reqs.length>40?(d,n)=>{progress=`Saving ${d.toLocaleString("en-GB")}/${n.toLocaleString("en-GB")}…`;paint()}:null);
    out.forEach((r,i)=>{const m=meta[i],ok=r&&r.status<300,gone=r&&r.status===404;
     const snap=m.k[0]==="s"?snapS:snapT;
     if(m.k==="tc"||m.k==="sc"){if(ok){const id=String(r.body.id);m.o.sp=id;if(m.k==="tc"){m.o.id=+id;m.o.by=me;m.o.updated=r.body.lastModifiedDateTime||m.o.updated}snap.set(id,m.v);created=true}else fail++}
-    else if(m.k==="tu"||m.k==="su"){if(ok){snap.set(m.o.sp,m.v);if(m.k==="tu")m.o.by=me}else if(gone){snap.delete(m.o.sp);dirty=true}else fail++}
+    else if(m.k==="tu"||m.k==="su"){if(ok){snap.set(m.o.sp,m.v);if(m.k==="tu")m.o.by=me}else if(gone){snap.delete(m.o.sp);dirty=true}else{fail++;failInfo.push({task:m.o.task||m.o.name,err:(r&&r.body&&r.body.error&&r.body.error.message)||("HTTP "+(r?r.status:"?"))})}}
     else{if(ok||gone)snap.delete(m.sp);else fail++}});
-   progress="";logChanges(meta,out);
-   if(fail){set("err",fail+" change(s) didn't save – retrying");retryT=setTimeout(push,15000)}else set("ready")
+   progress="";logChanges(meta,out);if(!fail)failInfo=[];
+   if(fail){set("err",fail+" change(s) didn't save: "+failInfo.slice(0,3).map(f=>"\u201c"+f.task+"\u201d ("+f.err+")").join("; ")+"  – retrying");retryT=setTimeout(push,15000)}else set("ready")
   }catch(e){progress="";set("err",e.message);retryT=setTimeout(push,15000)}
   finally{pushing=false;if(created)safeRender();if(dirty)setTimeout(push,300)}}
 
@@ -2141,7 +2152,7 @@ const Live=(()=>{
  return{get email(){return MOCK?"test.user@savills.com":(account&&account.username)||""},get hasSub(){return hasSub},get hasVis(){return hasVis},get hasNotify(){return hasNotify},lookupNames,syncNames,get hasHold(){return hasHold},get hasDone(){return hasDone},get hasDesc(){return hasDesc},get hasAct(){return!!actListId},createActivityList,getActivity,deletePerson,get hasPeople(){return!!peopleListId},get email(){return MOCK?"test.user@savills.com":(account&&account.username)||""},createPeopleList,savePeople,get hasPri(){return hasPri},addPriColumn,init,pull,push,signIn,signOut,createLists,startFresh,importWorkbook,configured,
   schedule(){clearTimeout(timer);timer=setTimeout(push,400)},
    pending:()=>pushing||DB.tasks.some(t=>!t.sp||!snapT.has(t.sp)||ser(t)!==snapT.get(t.sp)),
-  get state(){return state},get msg(){return msg},get me(){return me},get lastPull(){return lastPull},get listUrl(){return listUrl},get account(){return account}}
+  get failInfo(){return failInfo},get state(){return state},get msg(){return msg},get me(){return me},get lastPull(){return lastPull},get listUrl(){return listUrl},get account(){return account}}
 })();
 
 function renderSyncPop(){
