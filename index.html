@@ -693,6 +693,15 @@ input[type=range]:disabled{opacity:.55;cursor:not-allowed}
 .hidn{font-style:normal;font-size:11px;color:var(--muted);font-weight:500;margin-left:2px}
 html.light .subi .cb{border-color:rgba(16,24,40,.3)}html.light .sublist{background:rgba(16,24,40,.03)}html.light .gsub .nm{background:#fff}html.light .subchip{background:#fff}
 .liveage{flex:none;font-size:11px;color:var(--muted);white-space:nowrap;padding:0 2px}.liveage.stale{color:var(--amber)}.liveage.bad{color:var(--red);font-weight:600}
+.subav{margin-left:8px}.subav span{width:20px;height:20px;border-width:1.5px}
+.subasg{flex:none;cursor:pointer;display:inline-flex;align-items:center;min-width:30px;height:30px;justify-content:center;border-radius:9px;border:1px solid var(--line)}
+.subasg:hover{border-color:var(--gold)}.subasg .subav{margin:0}.subadd svg{width:14px;height:14px;color:var(--muted)}
+.subpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 8px 25px;padding:8px;border:1px dashed var(--line);border-radius:10px}
+.subpick button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:9px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--ink2)}
+.subpick button i{width:9px;height:9px;border-radius:50%}.subpick button.on{background:var(--gold);color:#15161A;border-color:var(--gold)}
+.pchp[draggable]{cursor:grab}.pchp.dragging{opacity:.4}
+.chipin.dragon{border-style:dashed}#fPm.dropok .chipin,#fAn.dropok .chipin{border-color:var(--gold);background:rgba(245,196,0,.08);box-shadow:0 0 0 4px rgba(245,196,0,.13)}
+html.light .subpick button{background:#fff}
 </style>
 </head>
 <body>
@@ -1045,6 +1054,10 @@ function diffTask(oldJ,newJ){
 const PKEY="b2c_people_local";
 const peopleMap=()=>Live.hasPeople?(DB.people||[]):JSON.parse(localStorage.getItem(PKEY)||"[]");
 const pInfo=ini=>peopleMap().find(p=>p.ini.toLowerCase()===String(ini).toLowerCase());
+// best available full name for initials: saved name, else name looked up from the account, else from the email address
+const nameFromEmail=e=>{const l=String(e||"").split("@")[0];if(!l||!/[._]/.test(l))return"";return l.split(/[._]/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(" ")};
+window.__nameCache=window.__nameCache||{};
+function fullName(ini){const p=pInfo(ini);if(!p)return ini;if(p.name)return p.name;const e=(p.email||"").toLowerCase();return window.__nameCache[e]||nameFromEmail(e)||ini}
 function myIni(){const e=(Live.email||"").toLowerCase();if(!e)return null;const p=peopleMap().find(x=>(x.email||"").toLowerCase()===e);return p?p.ini:null}
 const isMine=(t,ini,role)=>{const L=x=>x.toLowerCase(),m=L(ini);return(role!=="an"&&t.pm.some(p=>L(p)===m))||(role!=="pm"&&t.an.some(p=>L(p)===m))};
 async function savePeopleRows(rows){
@@ -1315,21 +1328,26 @@ function toggleSub(tid,sid){const t=DB.tasks.find(x=>x.id===tid);if(!t||!hasSubs
  const all=subDone(t)===t.subs.length;
  save(all&&t.status!=="Complete"?`All subtasks done \u2013 \u201c${short(t.task)}\u201d is at 100%, tick Done to complete it`:`${subDone(t)}/${t.subs.length} subtasks done \u00b7 ${Math.round(t.prog*100)}%`,()=>{Object.assign(t,bak);save("Undone");render()});render()}
 const subChip=t=>hasSubs(t)?`<button type="button" class="subchip ${UI.subOpen.has(t.id)?"open":""} ${subDone(t)===t.subs.length?"all":""}" data-subt="${t.id}" title="Show subtasks"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>${subDone(t)}/${t.subs.length}</button>`:"";
-const subList=t=>`<div class="sublist">${t.subs.map(s=>`<label class="subi ${s.done?"on":""}"><input type="checkbox" data-sub="${t.id}|${s.id}" ${s.done?"checked":""}><i class="cb"></i><span>${H(s.text)}</span></label>`).join("")}</div>`;
+const subWho=s=>(s.who&&s.who.length)?`<span class="av subav">${s.who.map(p=>`<span style="background:${pColor(p)};font-size:${p.length>2?7.5:8.5}px" title="${H(fullName(p))}">${H(p.slice(0,3))}</span>`).join("")}</span>`:"";
+const subList=t=>`<div class="sublist">${t.subs.map(s=>`<label class="subi ${s.done?"on":""}"><input type="checkbox" data-sub="${t.id}|${s.id}" ${s.done?"checked":""}><i class="cb"></i><span>${H(s.text)}</span>${subWho(s)}</label>`).join("")}</div>`;
 function bindSubs(){const v=$("view");
  v.querySelectorAll("[data-subt]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=+b.dataset.subt;UI.subOpen.has(id)?UI.subOpen.delete(id):UI.subOpen.add(id);render()});
  v.querySelectorAll("[data-sub]").forEach(c=>c.onchange=e=>{e.stopPropagation();const [tid,sid]=c.dataset.sub.split("|");toggleSub(+tid,sid)});
  v.querySelectorAll(".sublist").forEach(l=>l.addEventListener("click",e=>e.stopPropagation()))}
 /* drawer editor */
 function subEditor(){
- const host=$("fSubs");if(!host)return;
+ const host=$("fSubs");if(!host)return;UI.subPick=null;window.__subRedraw=()=>draw();
  const draw=()=>{const ss=editing.subs||[];
-  host.innerHTML=`${ss.map((s,i)=>`<div class="subrow ${s.done?"on":""}"><label class="subi"><input type="checkbox" data-si="${i}" ${s.done?"checked":""}><i class="cb"></i></label><input class="fld subtxt" data-st="${i}" value="${H(s.text)}"><button type="button" class="pdel" data-sd="${i}" title="Remove">${ico.bin}</button></div>`).join("")}
+  const pool=[...new Set([...(editing.pm||[]),...(editing.an||[])])];
+    host.innerHTML=`${ss.map((s,i)=>`<div class="subrow ${s.done?"on":""}"><label class="subi"><input type="checkbox" data-si="${i}" ${s.done?"checked":""}><i class="cb"></i></label><input class="fld subtxt" data-st="${i}" value="${H(s.text)}"><span class="subasg" data-sa="${i}" title="Assign people (optional)">${(s.who&&s.who.length)?subWho(s):`<span class="subadd">${ico.users}</span>`}</span><button type="button" class="pdel" data-sd="${i}" title="Remove">${ico.bin}</button></div>
+     ${UI.subPick===i?`<div class="subpick">${pool.length?pool.map(p=>`<button type="button" class="${(s.who||[]).some(x=>x.toLowerCase()===p.toLowerCase())?"on":""}" data-sp="${i}|${H(p)}"><i style="background:${pColor(p)}"></i>${H(p)}</button>`).join(""):'<span class="rchint">Add project managers or analysts to the task first.</span>'}<span class="rchint" style="margin-left:auto">optional \u2013 leave blank for no one</span></div>`:""}`).join("")}
    <div class="subrow add"><span class="subplus">+</span><input class="fld subtxt" id="subNew" placeholder="${ss.length?"Add another subtask \u2013 press Enter":"Add a subtask \u2013 press Enter"}"></div>
    ${ss.length?`<div class="rchint">${subDone(editing)} of ${ss.length} done \u00b7 progress is set automatically from the subtasks.</div>`:""}`;
   host.querySelectorAll("[data-si]").forEach(c=>c.onchange=()=>{editing.subs[+c.dataset.si].done=c.checked;after()});
   host.querySelectorAll("[data-st]").forEach(c=>c.onchange=()=>{const v=c.value.trim();if(v)editing.subs[+c.dataset.st].text=v;else{editing.subs.splice(+c.dataset.st,1);after()}});
-  host.querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{editing.subs.splice(+b.dataset.sd,1);after()});
+  host.querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{editing.subs.splice(+b.dataset.sd,1);UI.subPick=null;after()});
+    host.querySelectorAll("[data-sa]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sa;UI.subPick=UI.subPick===i?null:i;draw()});
+    host.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{const [i,p]=b.dataset.sp.split("|");const s=editing.subs[+i];s.who=s.who||[];const k=s.who.findIndex(x=>x.toLowerCase()===p.toLowerCase());k>=0?s.who.splice(k,1):s.who.push(p);if(!s.who.length)delete s.who;draw()});
   const n=$("subNew");n.onkeydown=e=>{if(e.key==="Enter"&&n.value.trim()){e.preventDefault();const v=n.value.trim();n.value="";n.onblur=null;editing.subs=editing.subs||[];editing.subs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:v,done:false});after(true)}};
   n.onblur=()=>{if(n.value.trim()){const v=n.value.trim();n.value="";editing.subs=editing.subs||[];editing.subs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:v,done:false});after()}}};
  const after=focus=>{if(hasSubs(editing))syncSubProg(editing);if(window.__syncP)window.__syncP();draw();const pr=$("fProg");if(pr)pr.disabled=hasSubs(editing);
@@ -1651,11 +1669,18 @@ function dragBar(b,PX){
 }
 
 /* ---------- Multi-person input ---------- */
+window.__chips=window.__chips||{};
 function chipInput(host,initial,onChange){
- let vals=[...initial];
+ let vals=[...initial];const key=host.id;
+ window.__chips[key]={get vals(){return vals},remove(p){vals=vals.filter(v=>v.toLowerCase()!==p.toLowerCase());onChange(vals);draw()},add(p){if(!vals.some(v=>v.toLowerCase()===p.toLowerCase())){vals.push(p);onChange(vals);draw()}}};
+ host.ondragover=e=>{if(e.dataTransfer.types.includes("text/b2c-person")){e.preventDefault();host.classList.add("dropok")}};
+ host.ondragleave=e=>{if(!host.contains(e.relatedTarget))host.classList.remove("dropok")};
+ host.ondrop=e=>{host.classList.remove("dropok");const raw=e.dataTransfer.getData("text/b2c-person");if(!raw)return;e.preventDefault();const {p,from}=JSON.parse(raw);if(from===key)return;
+  const both=e.altKey||e.ctrlKey||e.metaKey;window.__chips[key].add(p);if(!both&&window.__chips[from])window.__chips[from].remove(p);
+  toast(both?`${p} is now on both`:`Moved ${p} to ${key==="fPm"?"project managers":"analysts"}`);if(window.__subRedraw)window.__subRedraw()};
  const draw=()=>{
   const sug=allPeople().map(x=>x[0]).filter(p=>!vals.some(v=>v.toLowerCase()===p.toLowerCase())).slice(0,14);
-  host.innerHTML=`<div class="chipin">${vals.map((p,i)=>`<span class="pchp"><i style="background:${pColor(p)}">${H(p.slice(0,3))}</i>${H(p)}<button type="button" data-i="${i}" title="Remove">×</button></span>`).join("")}<input list="plist" placeholder="${vals.length?"Add another…":"Type initials, press Enter"}"></div><div class="sugg">${sug.map(p=>`<button type="button" data-p="${H(p)}">+ ${H(p)}</button>`).join("")}</div>`;
+  host.innerHTML=`<div class="chipin">${vals.map((p,i)=>`<span class="pchp" draggable="true" data-dp="${H(p)}" title="Drag to move between project managers and analysts (hold Ctrl to copy)"><i style="background:${pColor(p)}">${H(p.slice(0,3))}</i>${H(p)}<button type="button" data-i="${i}" title="Remove">×</button></span>`).join("")}<input list="plist" placeholder="${vals.length?"Add another…":"Type initials, press Enter"}"></div><div class="sugg">${sug.map(p=>`<button type="button" data-p="${H(p)}">+ ${H(p)}</button>`).join("")}</div>`;
   const inp=host.querySelector("input");
   host.querySelector(".chipin").onclick=e=>{if(e.target===e.currentTarget)inp.focus()};
   const add=raw=>{const ps=splitPeople(raw).map(canon);let ch=false;ps.forEach(p=>{if(!vals.some(v=>v.toLowerCase()===p.toLowerCase())){vals.push(p);ch=true}});if(ch){onChange(vals);draw();host.querySelector("input").focus()}};
@@ -1663,7 +1688,9 @@ function chipInput(host,initial,onChange){
    else if(e.key==="Backspace"&&!inp.value&&vals.length){vals.pop();onChange(vals);draw();host.querySelector("input").focus()}};
   inp.oninput=()=>{if(allPeople().some(([p])=>p===inp.value))add(inp.value)};
   inp.onblur=()=>{if(inp.value.trim())add(inp.value)};
-  host.querySelectorAll(".pchp button").forEach(b=>b.onclick=()=>{vals.splice(+b.dataset.i,1);onChange(vals);draw()});
+  host.querySelectorAll(".pchp button").forEach(b=>b.onclick=()=>{vals.splice(+b.dataset.i,1);onChange(vals);draw();if(window.__subRedraw)window.__subRedraw()});
+  host.querySelectorAll(".pchp[draggable]").forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData("text/b2c-person",JSON.stringify({p:c.dataset.dp,from:key}));e.dataTransfer.effectAllowed="copyMove";c.classList.add("dragging");document.querySelectorAll(".chipin").forEach(x=>x.classList.add("dragon"))};
+   c.ondragend=()=>{c.classList.remove("dragging");document.querySelectorAll(".chipin,.dropok").forEach(x=>x.classList.remove("dragon","dropok"))}});
   host.querySelectorAll(".sugg button").forEach(b=>b.onclick=()=>add(b.dataset.p));
  };
  draw();
@@ -1684,7 +1711,8 @@ function openTask(id,sec){
   <div class="f"><label>Description <small>(optional)</small></label><textarea class="fld" id="fDesc" rows="3" placeholder="What does this task involve? Scope, deliverables, who it's for…">${H(t.desc||"")}</textarea></div>
   <div class="f"><label>Section</label><select class="fld" id="fWs">${DB.sections.map(s=>`<option ${s.name===t.ws?"selected":""}>${H(s.name)}</option>`).join("")}<option value="__new">+ Create new section…</option></select></div>
   <div class="f"><label>Project managers <small>· add as many as needed</small></label><div id="fPm"></div></div>
-  <div class="f"><label>Analysts <small>· add as many as needed</small></label><div id="fAn"></div></div>
+  <div class="rchint" style="margin:-10px 0 -6px">Tip: drag a person between project managers and analysts to swap their role.</div>
+    <div class="f"><label>Analysts <small>· add as many as needed</small></label><div id="fAn"></div></div>
   <datalist id="plist">${allPeople().map(([p])=>`<option value="${H(p)}">`).join("")}</datalist>
   <div class="f"><label>Priority</label><div class="stseg prseg" id="fPr">${PRIS.map(p=>`<button type="button" data-p="${p}" style="--pc:${PCH[p]}">${p}</button>`).join("")}</div></div>
   <div class="f"><label>Status</label><div class="stseg" id="fSt">${STATUSES.map(s=>`<button type="button" data-s="${s}" class="${s.split(" ")[0]}">${s}</button>`).join("")}</div></div>
@@ -1965,8 +1993,8 @@ const Live=(()=>{
   const ls=new Set(DB.sections.filter(s=>s.sp).map(s=>s.sp));
   for(const sp of snapS.keys())if(!ls.has(sp)){reqs.push({method:"DELETE",url:`${SU}/${sp}`});meta.push({k:"sd",sp,old:snapS.get(sp)})}
   const iniEmail=ini=>{const p=pInfo(ini);return p&&p.email?p.email:""},myE=(Live.email||"").toLowerCase();
-  const nm=ini=>{const p=pInfo(ini);return p&&p.name?p.name:ini};
-  const firstOf=e=>{const p=peopleMap().find(x=>(x.email||"").toLowerCase()===String(e).toLowerCase());return p&&p.name?p.name.split(" ")[0]:""};
+  const nm=ini=>fullName(ini);
+  const firstOf=e=>{const p=peopleMap().find(x=>(x.email||"").toLowerCase()===String(e).toLowerCase());const n=p?fullName(p.ini):nameFromEmail(e);return n&&n!==(p&&p.ini)?n.split(" ")[0]:""};
   const roleMap=(pm,an)=>{const r={};String(pm||"").split("/").filter(Boolean).forEach(x=>{const k=x.toLowerCase();r[k]=r[k]||{ini:x,pm:0,an:0};r[k].pm=1});
    String(an||"").split("/").filter(Boolean).forEach(x=>{const k=x.toLowerCase();r[k]=r[k]||{ini:x,pm:0,an:0};r[k].an=1});return r};
   const roleTxt=r=>r.pm&&r.an?"project manager and analyst":r.pm?"project manager":"analyst";
@@ -2099,7 +2127,7 @@ const Live=(()=>{
   if(account&&account.username&&want.has(account.username.toLowerCase())&&account.name)out[account.username.toLowerCase()]=account.name;
   return out}
  async function syncNames(){if(!peopleListId||!DB.people)return 0;
-  const map=await lookupNames(DB.people.map(p=>p.email));const ch=DB.people.filter(p=>p.email&&map[p.email.toLowerCase()]&&map[p.email.toLowerCase()]!==p.name).map(p=>({ini:p.ini,email:p.email,name:map[p.email.toLowerCase()]}));
+  const map=await lookupNames(DB.people.map(p=>p.email));Object.assign(window.__nameCache,map);const ch=DB.people.filter(p=>p.email&&map[p.email.toLowerCase()]&&map[p.email.toLowerCase()]!==p.name).map(p=>({ini:p.ini,email:p.email,name:map[p.email.toLowerCase()]}));
   if(ch.length){await savePeople(ch);safeRender()}return ch.length}
  async function deletePerson(sp){await api(`/sites/${siteId}/lists/${peopleListId}/items/${sp}`,{method:"DELETE"});DB.people=(DB.people||[]).filter(p=>p.sp!==sp)}
  function logChanges(meta,out){
@@ -2375,7 +2403,7 @@ function recurGenerate(){
    if(r.endType==="count"&&r.count&&n>=+r.count)break;
    if(!(cur.status==="Complete"||s<=today))break;
    const nr={...r,n,spawned:false};
-   const nt=norm({id:-(Date.now()+made.length+1),ws:cur.ws,task:rTitle(nr,s),desc:cur.desc||"",pm:[...cur.pm],an:[...cur.an],prog:0,status:"Not started",pri:cur.pri,start:s,end:r.dur!=null?addD(s,+r.dur):null,notes:"",subs:(cur.subs||[]).map(x=>({id:x.id,text:x.text,done:false}))});
+   const nt=norm({id:-(Date.now()+made.length+1),ws:cur.ws,task:rTitle(nr,s),desc:cur.desc||"",pm:[...cur.pm],an:[...cur.an],prog:0,status:"Not started",pri:cur.pri,start:s,end:r.dur!=null?addD(s,+r.dur):null,notes:"",subs:(cur.subs||[]).map(x=>({id:x.id,text:x.text,done:false,...(x.who?{who:[...x.who]}:{})}))});
    setRec(nt,nr);touch(nt);
    setRec(cur,{...r,spawned:true});touch(cur);
    DB.tasks.push(nt);made.push(nt);changed=true;
