@@ -628,6 +628,7 @@ html.light .mfoot{background:linear-gradient(180deg,rgba(250,251,253,0),rgba(250
 html.light .toast,html.light .tipbox{background:rgba(20,24,33,.94);color:#fff}
 html.light .pi:hover,html.light .ddi:hover,html.light .mrow:hover,html.light .tr:hover,html.light .actrow:hover,html.light .antab .anr:hover,html.light .antab .anr.on,html.light .prrow:hover,html.light .dl div:hover,html.light .sbr:hover{background:rgba(16,24,40,.045)}
 html.light .pchip,html.light .schip,html.light .sc,html.light .quick button,html.light .stseg button,html.light .rcchips button,html.light .dmq button,html.light .vistog,html.light .rctog,html.light .bigdone{background:#fff;border-color:rgba(16,24,40,.12)}
+html.light .stseg button.on.Not{background:rgba(16,24,40,.08);border-color:#6B7487;color:#2A3140}
 html.light .pchip.on,html.light .schip.on,html.light .rcchips button.on{background:var(--gold);color:#15161A;border-color:var(--gold)}
 html.light .sc:hover{background:#fff;box-shadow:0 6px 18px rgba(16,24,40,.08)}
 html.light .done-btn{border-color:rgba(16,24,40,.28);background:#fff}
@@ -1243,21 +1244,26 @@ const NKEY=()=>"b2c_notif_"+(Live.email||"anon").toLowerCase();
 function nState(){try{return JSON.parse(localStorage.getItem(NKEY()))||null}catch(e){return null}}
 function nSave(s){try{localStorage.setItem(NKEY(),JSON.stringify(s))}catch(e){}}
 function checkNotifs(){
- if(Live.state!=="ready")return;const m=myIni();if(!m)return;
- const mineNow=DB.tasks.filter(t=>t.sp&&(isMine(t,m,"any")));
+ if(Live.state!=="ready")return;const m=myIni();if(!m)return;const L=x=>x.toLowerCase(),me=L(m);
+ const roleOf=t=>{const p=t.pm.some(x=>L(x)===me),a=t.an.some(x=>L(x)===me);return p&&a?"both":p?"pm":a?"an":""};
+ const cur={};DB.tasks.forEach(t=>{if(!t.sp)return;const r=roleOf(t);if(r)cur[t.sp]=[r,t.end||"",t.status]});
  let s=nState();
- if(!s){s={seen:mineNow.map(t=>t.sp),items:[]};nSave(s);return}
- const seen=new Set(s.seen);let added=0;
- mineNow.forEach(t=>{if(seen.has(t.sp))return;seen.add(t.sp);
-  const by=t.by||"";if(by&&Live.me&&by.toLowerCase()===Live.me.toLowerCase())return;
-  s.items.unshift({sp:t.sp,task:t.task,by:by||"Someone",ws:t.ws,end:t.end||"",when:new Date().toISOString(),read:false,pm:t.pm.some(p=>p.toLowerCase()===m.toLowerCase())});added++});
- s.seen=[...seen];s.items=s.items.slice(0,60);nSave(s);
- if(added){paintBell();toast(added===1?`\ud83d\udd14 ${s.items[0].by} added you to \u201c${short(s.items[0].task)}\u201d`:`\ud83d\udd14 You were added to ${added} tasks`)}}
+ if(!s||!s.roles){s={...(s||{items:[]}),roles:cur};delete s.seen;nSave(s);return}
+ const byOther=t=>!(t.by&&Live.me&&L(t.by)===L(Live.me)),RT={pm:"project manager",an:"analyst",both:"project manager and analyst"};
+ let n=0;const add=(t,msg)=>{s.items.unshift({sp:t.sp,task:t.task,by:t.by||"Someone",ws:t.ws,end:t.end||"",when:new Date().toISOString(),read:false,msg});n++};
+ const bySp=new Map(DB.tasks.filter(t=>t.sp).map(t=>[t.sp,t]));
+ Object.entries(cur).forEach(([sp,[r,end,st]])=>{const t=bySp.get(sp),old=s.roles[sp];if(!byOther(t))return;
+  if(!old)add(t,`added you to <b>${H(t.task)}</b> as ${RT[r]}`);
+  else{if(old[0]!==r)add(t,(r!=="an"&&old[0]==="an")?`made you project manager on <b>${H(t.task)}</b>`:`changed your role on <b>${H(t.task)}</b> to ${RT[r]}`);
+   if(old[1]!==end&&st!=="Complete"&&old[2]!=="Complete")add(t,`changed the due date of <b>${H(t.task)}</b> from ${old[1]?fmt(old[1],1):"none"} to ${end?fmt(end,1):"none"}`)}});
+ Object.keys(s.roles).forEach(sp=>{if(cur[sp])return;const t=bySp.get(sp);if(t&&byOther(t))add(t,`removed you from <b>${H(t.task)}</b>`)});
+ s.roles=cur;s.items=s.items.slice(0,60);nSave(s);
+ if(n){paintBell();const x=s.items[0];toast(n===1?`\ud83d\udd14 ${x.by} ${x.msg.replace(/<[^>]+>/g,"")}`:`\ud83d\udd14 ${n} new notifications`)}}
 function paintBell(){const b=$("bellBtn");if(!b)return;const s=nState(),n=s?s.items.filter(x=>!x.read).length:0;
  b.innerHTML=ico.bell+(n?`<span class="bdot">${n>9?"9+":n}</span>`:"");b.classList.toggle("act",!!n)}
 function renderBellPop(){const s=nState()||{items:[]},m=myIni();
- $("bellPop").innerHTML=`<h6>Notifications</h6>${!m?`<div style="padding:4px 12px 12px;font-size:12.5px;color:var(--ink2);line-height:1.55">Link your initials in <b>Settings \u2192 Team &amp; initials</b> to be told when someone adds you to a task.</div>`:
-  s.items.length?s.items.slice(0,25).map((x,i)=>`<button class="pi nitem ${x.read?"":"unread"}" data-ni="${i}"><span class="dot" style="background:${x.read?"transparent":"var(--gold)"}"></span><span class="nm" style="white-space:normal"><b style="font-weight:600">${H(x.by)}</b> added you to <b style="font-weight:600">${H(x.task)}</b>${x.pm?" as project manager":""}<small style="display:block;color:var(--muted);margin-top:2px">${H(x.ws)}${x.end?" \u00b7 due "+fmt(x.end,1):""} \u00b7 ${ago(x.when)}</small></span></button>`).join(""):
+ $("bellPop").innerHTML=`<h6>Notifications</h6>${!m?`<div style="padding:4px 12px 12px;font-size:12.5px;color:var(--ink2);line-height:1.55">Link your initials in <b>Settings \u2192 Team &amp; initials</b> to be told when you\u2019re added to or removed from a task, your role changes or a due date moves.</div>`:
+  s.items.length?s.items.slice(0,25).map((x,i)=>`<button class="pi nitem ${x.read?"":"unread"}" data-ni="${i}"><span class="dot" style="background:${x.read?"transparent":"var(--gold)"}"></span><span class="nm" style="white-space:normal"><b style="font-weight:600">${H(x.by)}</b> ${x.msg||`added you to <b>${H(x.task)}</b>${x.pm?" as project manager":""}`}<small style="display:block;color:var(--muted);margin-top:2px">${H(x.ws)}${x.end?" \u00b7 due "+fmt(x.end,1):""} \u00b7 ${ago(x.when)}</small></span></button>`).join(""):
   `<div style="padding:6px 12px 14px;font-size:12.5px;color:var(--muted)">Nothing new. You\u2019ll see a note here when someone adds you to a task.</div>`}
   ${s.items.length?`<div class="pfoot"><button class="link" id="nAll">Mark all as read</button><span class="sp"></span><button class="link" id="nClr" style="color:var(--muted)">Clear</button></div>`:""}`;
  $("bellPop").querySelectorAll("[data-ni]").forEach(b=>b.onclick=()=>{const x=s.items[+b.dataset.ni];x.read=true;nSave(s);paintBell();closePops();const t=DB.tasks.find(y=>y.sp===x.sp);if(t)openTask(t.id);else toast("That task no longer exists")});
@@ -1846,7 +1852,7 @@ const Live=(()=>{
  const sp2iso=v=>v?new Date(new Date(v).getTime()+6*36e5).toISOString().slice(0,10):null;
  const ser=t=>JSON.stringify([t.ws,t.task,t.pm.join("/"),t.an.join("/"),Math.round(t.prog*100),t.status,t.start||"",t.end||"",t.notes||"",t.pri,t.desc||"",t.done||"",t.doneBy||"",t.holdDays||0,t.holdSince||"",t.vis||"Team",t.owner||""]);
  const sser=s=>JSON.stringify([s.name,s.color,s.order]);
- const toFields=t=>({...(hasVis?{Visibility:t.vis||"Team",Owner:t.owner||""}:{}),...(hasNotify?{NotifyTo:t._notifyTo||"",NotifyNote:t._notifyNote||""}:{}),...(hasHold?{HoldDays:+t.holdDays||0,HoldSince:t.holdSince||null}:{}),...(hasDone?{CompletedOn:t.done||null,CompletedBy:t.done?(t.doneBy||""):""}:{}),...(hasPri?{Priority:t.pri}:{}),...(hasDesc?{Description:t.desc||""}:{}),Title:t.task,Section:t.ws,ProjectManagers:t.pm.join("/"),Analysts:t.an.join("/"),Progress:Math.round(t.prog*100)/100,Status:t.status,StartDate:iso2sp(t.start),EndDate:iso2sp(t.end),Notes:t.notes||""});
+ const toFields=t=>({...(hasVis?{Visibility:t.vis||"Team",Owner:t.owner||""}:{}),...(hasNotify?{NotifyTo:t._notifyTo||"",NotifyNote:t._notifyNote||"",NotifyJson:t._notifyJson||""}:{}),...(hasHold?{HoldDays:+t.holdDays||0,HoldSince:t.holdSince||null}:{}),...(hasDone?{CompletedOn:t.done||null,CompletedBy:t.done?(t.doneBy||""):""}:{}),...(hasPri?{Priority:t.pri}:{}),...(hasDesc?{Description:t.desc||""}:{}),Title:t.task,Section:t.ws,ProjectManagers:t.pm.join("/"),Analysts:t.an.join("/"),Progress:Math.round(t.prog*100)/100,Status:t.status,StartDate:iso2sp(t.start),EndDate:iso2sp(t.end),Notes:t.notes||""});
  const toSFields=s=>({Title:s.name,Color:s.color,SortOrder:s.order});
  function toTask(it){const f=it.fields||{};const t=norm({id:+it.id,sp:String(it.id),ws:f.Section||"Unsorted",task:f.Title||"(untitled)",pm:f.ProjectManagers||"",an:f.Analysts||"",prog:+f.Progress||0,status:f.Status||"",start:sp2iso(f.StartDate),end:sp2iso(f.EndDate),notes:f.Notes||"",pri:f.Priority||"",desc:f.Description||"",done:f.CompletedOn||null,doneBy:f.CompletedBy||"",holdDays:+f.HoldDays||0,holdSince:f.HoldSince||null,vis:f.Visibility||"Team",owner:f.Owner||""});
   if(t.status==="Complete")t.prog=1;t.updated=it.lastModifiedDateTime;t.by=(it.lastModifiedBy&&it.lastModifiedBy.user&&it.lastModifiedBy.user.displayName)||"";return t}
@@ -1862,8 +1868,8 @@ const Live=(()=>{
    sm.delete(l.sp);
    if(snap.has(l.sp)&&serF(l)!==snap.get(l.sp)){res.push(l);continue}
    if(serF(s)!==serF(l)||s.by!==l.by)changed=true;
-   res.push(Object.assign(l,s))}
-  for(const s of sm.values()){if(snap.has(s.sp))continue;res.push(s);changed=true}
+   res.push(Object.assign(l,s));snap.set(l.sp,serF(s))}
+  for(const s of sm.values()){if(snap.has(s.sp))continue;res.push(s);snap.set(s.sp,serF(s));changed=true}
   const srvIds=new Set(srv.map(x=>x.sp)),lm=new Map(res.filter(x=>x.sp).map(x=>[x.sp,x]));
   for(const sp of [...snap.keys()])if(!srvIds.has(sp))snap.delete(sp);
   for(const s of srv){const l=lm.get(s.sp);if(snap.has(s.sp)&&(!l||serF(l)!==snap.get(s.sp)))continue;snap.set(s.sp,serF(s))}
@@ -1894,13 +1900,32 @@ const Live=(()=>{
    else if(sser(s)!==snapS.get(s.sp)){reqs.push({method:"PATCH",url:`${SU}/${s.sp}/fields`,body:toSFields(s)});meta.push({k:"su",o:s,v:sser(s),old:snapS.get(s.sp)})}}
   const ls=new Set(DB.sections.filter(s=>s.sp).map(s=>s.sp));
   for(const sp of snapS.keys())if(!ls.has(sp)){reqs.push({method:"DELETE",url:`${SU}/${sp}`});meta.push({k:"sd",sp,old:snapS.get(sp)})}
-  const iniEmail=ini=>{const p=pInfo(ini);return p&&p.email?p.email:""},myE=(me&&Live.email||"").toLowerCase();
-  const people0=v=>{try{const o=JSON.parse(v||"[]");return new Set([...String(o[2]||"").split("/"),...String(o[3]||"").split("/")].filter(Boolean).map(x=>x.toLowerCase()))}catch(e){return new Set()}};
-  const notifyFor=(t,oldV)=>{const before=people0(oldV),now=people(t),added=now.filter(p=>!before.has(p.toLowerCase()));
-   const em=[...new Set(added.map(iniEmail).filter(e=>e&&e.toLowerCase()!==myE))];
-   t._notifyTo=em.join(";");t._notifyNote=em.length?`${me||"Someone"} added you to \u201c${t.task}\u201d${t.end?" \u2013 due "+fmt(t.end,1):""}${isPersonal(t)?" (personal task)":""}`:"";};
+  const iniEmail=ini=>{const p=pInfo(ini);return p&&p.email?p.email:""},myE=(Live.email||"").toLowerCase();
+  const nm=ini=>{const p=pInfo(ini);return p&&p.name?p.name.split(" ")[0]+" ("+ini+")":ini};
+  const roleMap=(pm,an)=>{const r={};String(pm||"").split("/").filter(Boolean).forEach(x=>{const k=x.toLowerCase();r[k]=r[k]||{ini:x,pm:0,an:0};r[k].pm=1});
+   String(an||"").split("/").filter(Boolean).forEach(x=>{const k=x.toLowerCase();r[k]=r[k]||{ini:x,pm:0,an:0};r[k].an=1});return r};
+  const roleTxt=r=>r.pm&&r.an?"project manager and analyst":r.pm?"project manager":"analyst";
+  const dashUrl=location.origin+location.pathname;
+  // Works out who needs telling what, and writes it to NotifyJson for Power Automate to deliver
+  const notifyFor=(t,oldV,isNew)=>{let o=[];try{o=JSON.parse(oldV||"[]")}catch(e){}
+   const before=isNew?{}:roleMap(o[2],o[3]),now=roleMap(t.pm.join("/"),t.an.join("/"));
+   const who=me||"Someone",q="\u201c"+t.task+"\u201d",due=t.end?" (due "+fmt(t.end,1)+")":"";
+   const msgs={};const say=(k,txt)=>{const ini=(now[k]||before[k]).ini,e=iniEmail(ini);if(!e||e.toLowerCase()===myE)return;(msgs[e]=msgs[e]||[]).push(txt)};
+   const added=Object.keys(now).filter(k=>!before[k]),removed=Object.keys(before).filter(k=>!now[k]),stay=Object.keys(now).filter(k=>before[k]);
+   added.forEach(k=>say(k,`${who} added you to ${q} as ${roleTxt(now[k])}${due}.`));
+   removed.forEach(k=>say(k,`${who} removed you from ${q}.`));
+   stay.forEach(k=>{const a=before[k],b=now[k];if(a.pm===b.pm&&a.an===b.an)return;
+    say(k,!a.pm&&b.pm?`${who} made you project manager on ${q}${b.an?" (you\u2019re still an analyst on it too)":""}.`:
+     a.pm&&!b.pm?`${who} changed your role on ${q} from project manager to analyst.`:
+     !a.an&&b.an?`${who} also added you as an analyst on ${q}.`:`${who} removed you as an analyst on ${q} \u2013 you\u2019re still project manager.`)});
+   if(added.length){const names=added.map(k=>nm(now[k].ini)).join(", ");stay.forEach(k=>say(k,`${who} added ${names} to ${q}.`))}
+   if(!isNew&&o[7]!==(t.end||"")&&t.status!=="Complete"&&o[5]!=="Complete"){const from=o[7]?fmt(o[7],1):"no due date",to=t.end?fmt(t.end,1):"no due date";
+    stay.forEach(k=>say(k,`${who} changed the due date of ${q} from ${from} to ${to}.`))}
+   const items=Object.entries(msgs).map(([to,arr])=>({to,text:arr.join(" "),subject:arr.length>1?"Updates to "+t.task:arr[0].replace(/\.$/,""),task:t.task,section:t.ws,due:t.end?fmt(t.end,1):"",link:dashUrl}));
+   t._notifyTo=items.map(i=>i.to).join(";");t._notifyNote=items.length===1?items[0].text:items.length?`${who} updated ${q}`:"";
+   t._notifyJson=items.length?JSON.stringify({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),items}):"";};
   for(const t of DB.tasks){
-   notifyFor(t,t.sp&&snapT.has(t.sp)?snapT.get(t.sp):"[]");
+   notifyFor(t,t.sp&&snapT.has(t.sp)?snapT.get(t.sp):"[]",!(t.sp&&snapT.has(t.sp)));
    if(!t.sp||!snapT.has(t.sp)){reqs.push({method:"POST",url:TU,body:{fields:toFields(t)}});meta.push({k:"tc",o:t,v:ser(t)})}
    else{const v=ser(t);if(v!==snapT.get(t.sp)){reqs.push({method:"PATCH",url:`${TU}/${t.sp}/fields`,body:toFields(t)});meta.push({k:"tu",o:t,v,old:snapT.get(t.sp)})}}}
   const lt=new Set(DB.tasks.filter(t=>t.sp).map(t=>t.sp));
@@ -1953,7 +1978,7 @@ const Live=(()=>{
   setTimeout(()=>syncNames().catch(()=>{}),1500);setTimeout(checkNotifs,600);
   clearInterval(pollT);pollT=setInterval(()=>{if(document.visibilityState==="visible")pull()},CONFIG.pollSeconds*1000)}
  async function checkPri(){
-  try{const j=await api(`/sites/${siteId}/lists/${taskListId}/columns?$select=name`);const cn=(j.value||[]).map(c=>c.name);hasPri=cn.includes("Priority");hasDesc=cn.includes("Description");hasDone=cn.includes("CompletedOn")&&cn.includes("CompletedBy");hasHold=cn.includes("HoldDays")&&cn.includes("HoldSince");hasVis=cn.includes("Visibility")&&cn.includes("Owner");hasNotify=cn.includes("NotifyTo")&&cn.includes("NotifyNote")}catch(e){hasVis=false;hasNotify=false;hasPri=false;hasDesc=false;hasDone=false;hasHold=false}
+  try{const j=await api(`/sites/${siteId}/lists/${taskListId}/columns?$select=name`);const cn=(j.value||[]).map(c=>c.name);hasPri=cn.includes("Priority");hasDesc=cn.includes("Description");hasDone=cn.includes("CompletedOn")&&cn.includes("CompletedBy");hasHold=cn.includes("HoldDays")&&cn.includes("HoldSince");hasVis=cn.includes("Visibility")&&cn.includes("Owner");hasNotify=cn.includes("NotifyTo")&&cn.includes("NotifyNote")&&cn.includes("NotifyJson")}catch(e){hasVis=false;hasNotify=false;hasPri=false;hasDesc=false;hasDone=false;hasHold=false}
   TF="Title,Section,ProjectManagers,Analysts,Progress,Status,StartDate,EndDate,Notes"+(hasPri?",Priority":"")+(hasDesc?",Description":"")+(hasDone?",CompletedOn,CompletedBy":"")+(hasHold?",HoldDays,HoldSince":"")+(hasVis?",Visibility,Owner":"")}
  async function addPriColumn(){
   const C=`/sites/${siteId}/lists/${taskListId}/columns`,sc=["Sites.Manage.All"];
@@ -1969,7 +1994,8 @@ const Live=(()=>{
    if(!cs.includes("Visibility"))await api(C,{method:"POST",body:JSON.stringify({name:"Visibility",displayName:"Visibility",choice:{choices:["Team","Personal"],displayAs:"dropDownMenu"},defaultValue:{value:"Team"}})},sc);
    if(!cs.includes("Owner"))await api(C,{method:"POST",body:JSON.stringify({name:"Owner",displayName:"Owner",text:{}})},sc);
    if(!cs.includes("NotifyTo"))await api(C,{method:"POST",body:JSON.stringify({name:"NotifyTo",displayName:"NotifyTo",text:{}})},sc);
-   if(!cs.includes("NotifyNote"))await api(C,{method:"POST",body:JSON.stringify({name:"NotifyNote",displayName:"NotifyNote",text:{allowMultipleLines:true}})},sc)}
+   if(!cs.includes("NotifyNote"))await api(C,{method:"POST",body:JSON.stringify({name:"NotifyNote",displayName:"NotifyNote",text:{allowMultipleLines:true}})},sc);
+   if(!cs.includes("NotifyJson"))await api(C,{method:"POST",body:JSON.stringify({name:"NotifyJson",displayName:"NotifyJson",text:{allowMultipleLines:true,textType:"plain"}})},sc)}
   await checkPri();if(!hasPri||!hasDesc||!hasDone||!hasHold||!hasVis||!hasNotify)throw new Error("Column not found after creating it");
   const keep=new Map(DB.tasks.filter(t=>t.sp).map(t=>[t.sp,[t.pri,t.desc,t.done,t.doneBy,t.holdDays,t.holdSince,t.vis,t.owner]]));await connect();
   DB.tasks.forEach(t=>{const p=keep.get(t.sp);if(p){t.pri=p[0];t.desc=p[1];if(p[2]&&!t.done){t.done=p[2];t.doneBy=p[3]}if(p[4]&&!t.holdDays)t.holdDays=p[4];if(p[5]&&!t.holdSince)t.holdSince=p[5];if(p[6]==="Personal"){t.vis="Personal";t.owner=p[7]||t.owner}}});push()}
@@ -2025,7 +2051,7 @@ const Live=(()=>{
   const mk=(name,cols)=>api(`/sites/${siteId}/lists`,{method:"POST",body:JSON.stringify({displayName:name,list:{template:"genericList"},columns:cols})},sc);
   if(!taskListId)await mk(CONFIG.tasksList,[{name:"Section",text:{}},{name:"ProjectManagers",text:{}},{name:"Analysts",text:{}},{name:"Progress",number:{}},
    {name:"Status",choice:{choices:STATUSES,displayAs:"dropDownMenu"}},{name:"StartDate",dateTime:{format:"dateOnly"}},{name:"EndDate",dateTime:{format:"dateOnly"}},
-   {name:"Notes",text:{allowMultipleLines:true,linesForEditing:6}},{name:"Description",text:{allowMultipleLines:true,linesForEditing:6}},{name:"Priority",choice:{choices:PRIS,displayAs:"dropDownMenu"},defaultValue:{value:"Medium"}},{name:"CompletedOn",dateTime:{format:"dateTime"}},{name:"CompletedBy",text:{}},{name:"HoldDays",number:{}},{name:"HoldSince",dateTime:{format:"dateTime"}},{name:"Visibility",choice:{choices:["Team","Personal"],displayAs:"dropDownMenu"},defaultValue:{value:"Team"}},{name:"Owner",text:{}},{name:"NotifyTo",text:{}},{name:"NotifyNote",text:{allowMultipleLines:true}}]);
+   {name:"Notes",text:{allowMultipleLines:true,linesForEditing:6}},{name:"Description",text:{allowMultipleLines:true,linesForEditing:6}},{name:"Priority",choice:{choices:PRIS,displayAs:"dropDownMenu"},defaultValue:{value:"Medium"}},{name:"CompletedOn",dateTime:{format:"dateTime"}},{name:"CompletedBy",text:{}},{name:"HoldDays",number:{}},{name:"HoldSince",dateTime:{format:"dateTime"}},{name:"Visibility",choice:{choices:["Team","Personal"],displayAs:"dropDownMenu"},defaultValue:{value:"Team"}},{name:"Owner",text:{}},{name:"NotifyTo",text:{}},{name:"NotifyNote",text:{allowMultipleLines:true}},{name:"NotifyJson",text:{allowMultipleLines:true,textType:"plain"}}]);
   if(!secListId)await mk(CONFIG.sectionsList,[{name:"Color",text:{}},{name:"SortOrder",number:{}}]);
   if(!actListId)await mk(CONFIG.activityList,[{name:"Action",text:{}},{name:"TaskRef",text:{}},{name:"Details",text:{allowMultipleLines:true}},{name:"UserName",text:{}}]).catch(()=>{});
   if(!peopleListId)await mk(CONFIG.peopleList,[{name:"Email",text:{}},{name:"DisplayName",text:{}}]).catch(()=>{});
