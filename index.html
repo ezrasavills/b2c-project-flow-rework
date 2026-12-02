@@ -702,6 +702,12 @@ html.light .subi .cb{border-color:rgba(16,24,40,.3)}html.light .sublist{backgrou
 .pchp[draggable]{cursor:grab}.pchp.dragging{opacity:.4}
 .chipin.dragon{border-style:dashed}#fPm.dropok .chipin,#fAn.dropok .chipin{border-color:var(--gold);background:rgba(245,196,0,.08);box-shadow:0 0 0 4px rgba(245,196,0,.13)}
 html.light .subpick button{background:#fff}
+.delopts{display:flex;flex-direction:column;gap:8px}
+.delo{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:rgba(255,255,255,.03)}
+.delo:hover{border-color:rgba(255,107,107,.45)}.delo input{margin-top:3px;accent-color:#FF6B6B}
+.delo b{display:block;font-size:13.5px}.delo small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.45}
+.delo:has(input:checked){border-color:var(--red);background:rgba(255,107,107,.07)}
+html.light .delo{background:#fff}
 </style>
 </head>
 <body>
@@ -1755,10 +1761,43 @@ function openTask(id,sec){
   $("dDone").onclick=()=>{if(!commit())return;const tt=DB.tasks.find(x=>x.id===id);const bak={...tt,pm:[...tt.pm],an:[...tt.an]};
    const fin=()=>{Object.assign(tt,editing);save(tt.status==="Complete"?"✓ “"+short(tt.task)+"” completed":"Reopened “"+short(tt.task)+"”",()=>{Object.assign(tt,bak);save("Undone");render()});closeDrawer();render()};
    if(editing.status==="Complete"){setStatus(editing,"In progress");fin()}else askWhen([editing],mode=>{setStatus(editing,"Complete",false,whenFor(editing,mode));if(mode==="now"&&!tt.done){editing.done=nowISO();editing.end=iso(new Date())}fin()})};
-  $("dDel").onclick=()=>{const idx=DB.tasks.findIndex(x=>x.id===id),bak=DB.tasks[idx];DB.tasks.splice(idx,1);save();closeDrawer();render();
-   toast("Task deleted",()=>{DB.tasks.splice(idx,0,bak);save("Restored");render()})};
+  $("dDel").onclick=()=>deleteTaskFlow(id);
  }
  $("drawer").classList.add("on");$("scrim").classList.add("on");setTimeout(()=>{if(!id)$("fTask").focus()},250);
+}
+/* ---------- Delete (series-aware for recurring tasks) ---------- */
+function deleteTaskFlow(id){
+ const t=DB.tasks.find(x=>x.id===id);if(!t)return;
+ const r=window.getRec?getRec(t):null;
+ const doDel=list=>{const baks=list.map(x=>[DB.tasks.indexOf(x),x]).sort((a,b)=>a[0]-b[0]);
+  DB.tasks=DB.tasks.filter(x=>!list.includes(x));save();closeDrawer();render();
+  toast(list.length===1?"Task deleted":`${list.length} tasks deleted`,()=>{baks.forEach(([i,x])=>DB.tasks.splice(Math.min(i,DB.tasks.length),0,x));save("Restored");render()})};
+ if(!r||!r.sid){doDel([t]);return}
+ const series=DB.tasks.filter(x=>{const q=getRec(x);return q&&q.sid===r.sid});
+ const n=+r.n||0,future=series.filter(x=>(+getRec(x).n||0)>=n),earlier=series.length-future.length;
+ const latest=series.reduce((a,x)=>(+getRec(x).n||0)>(+getRec(a).n||0)?x:a,t);
+ closeDrawer();
+ $("modal").style.width="480px";
+ $("modal").innerHTML=`<div class="mb"><h3>Delete recurring task</h3><p><b>${H(short(t.task))}</b> is part of a series (${H(rDesc(r).replace(/^Repeats /,"repeats "))}) with ${series.length} occurrence${series.length===1?"":"s"} so far.</p>
+  <div class="delopts">
+   <label class="delo"><input type="radio" name="dopt" value="one" checked><span><b>This occurrence only</b><small>The series carries on and the next one is still created on schedule.</small></span></label>
+   <label class="delo"><input type="radio" name="dopt" value="future"><span><b>This and all future occurrences</b><small>Deletes ${future.length} task${future.length===1?"":"s"} and stops the series.${earlier?` ${earlier} earlier one${earlier===1?" is":"s are"} kept.`:""}</small></span></label>
+   <label class="delo"><input type="radio" name="dopt" value="all"><span><b>The whole series</b><small>Deletes all ${series.length} occurrences, past and future.</small></span></label></div>
+  <div class="mfoot"><button class="btn" id="dlX">Cancel</button><button class="btn danger" id="dlOk" style="border-color:var(--red)">Delete</button></div></div>`;
+ const close=()=>{$("modal").classList.remove("on");$("modal").style.width="";$("scrim").classList.remove("on")};
+ $("dlX").onclick=()=>{close();openTask(id)};
+ $("dlOk").onclick=()=>{const v=($("modal").querySelector("input[name=dopt]:checked")||{}).value;close();
+  if(v==="one"){
+   // if this is the one waiting to create the next, roll it forward to the next period instead (skips this period, series continues)
+   if(t===latest&&!r.spawned){const nn=n+1,ns=rStep(r.anchor||t.start,r,nn);
+    const stop=(r.endType==="date"&&r.until&&ns>r.until)||(r.endType==="count"&&r.count&&nn>=+r.count);
+    if(!stop){const bak={...t,pm:[...t.pm],an:[...t.an],subs:(t.subs||[]).map(x=>({...x}))};const nr={...r,n:nn,spawned:false};
+     Object.assign(t,{task:window.__rTitle(nr,ns),start:ns,end:r.dur!=null?addD(ns,+r.dur):null,status:"Not started",prog:0,done:null,doneBy:"",subs:(t.subs||[]).map(x=>({...x,done:false}))});
+     window.__setRec(t,nr);touch(t);save(`Skipped this occurrence \u2013 next one is ${short(t.task)} (${fmt(ns,1)})`,()=>{Object.assign(t,bak);save("Undone");render()});render();return}}
+   doDel([t])}
+  else if(v==="future")doDel(future);
+  else doDel(series)};
+ $("modal").classList.add("on");$("scrim").classList.add("on");
 }
 function closeDrawer(){$("drawer").classList.remove("on");if(!$("modal").classList.contains("on"))$("scrim").classList.remove("on")}
 
@@ -2237,7 +2276,7 @@ const RTAG=/\s*\[\[rec:(\{[\s\S]*\})\]\]\s*$/;
 const stripRec=s=>String(s||"").replace(RTAG,"");
 function getRec(t){const m=String((t&&t.notes)||"").match(RTAG);if(!m)return null;try{return JSON.parse(m[1])}catch(e){return null}}
 function setRec(t,r){const b=stripRec(t.notes).trim();t.notes=r?(b?b+"\n\n":"")+"[[rec:"+JSON.stringify(r)+"]]":b}
-window.getRec=getRec;window.stripRec=stripRec;
+window.getRec=getRec;window.stripRec=stripRec;window.__setRec=setRec;window.__rTitle=(r,s)=>rTitle(r,s);
 
 const RFREQ=[["daily","Daily",1,"d"],["weekly","Weekly",1,"w"],["fortnightly","Fortnightly",2,"w"],["monthly","Monthly",1,"m"],["quarterly","Quarterly",3,"m"],["half","Every 6 months",6,"m"],["yearly","Yearly",12,"m"],["custom","Custom",0,""]];
 const RSUB=[["none","None",""],["day","Day","14 Oct 2026"],["week","Week","w/c 6 Oct"],["weekno","Week no.","Wk 41 2026"],["month","Month","June 2026"],["quarter","Quarter","Q3 2026"],["half","Half-year","H2 2026"],["year","Year","2026"],["custom","Custom",""]];
